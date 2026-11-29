@@ -1,6 +1,7 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { Section } from './Section';
-import { ExternalIcon } from './Icons';
+import { DocIcon, ExternalIcon } from './Icons';
+import { DISCLOSURE, downloads } from '../lib/sampleExport';
 import { VERIFIED_ON, companies, labelText, sources, type Label } from '../data/research';
 
 const tagStyle: Record<Label, string> = {
@@ -25,7 +26,7 @@ function withCitations(text: string) {
   const parts = text.split(/\[([a-z0-9-]+)\]/g);
   return parts.map((p, i) =>
     i % 2 === 1 && sourceIndex(p) > 0 ? (
-      <a key={i} href={`#src-${p}`} className="ml-0.5 align-super text-[10px] text-accent-soft hover:underline">[{sourceIndex(p)}]</a>
+      <a key={i} href={`#src-${p}`} className="ml-0.5 inline-block px-1 py-1.5 align-super text-[11px] leading-none text-accent-soft hover:underline">[{sourceIndex(p)}]</a>
     ) : (
       <span key={i}>{p}</span>
     ),
@@ -67,12 +68,32 @@ export function SampleWork() {
         </p>
       </div>
 
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-navy-900/50 p-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-white">Download the full sample</p>
+          <p className="mt-1 text-xs text-slate-500">Generated from the same cited data shown here. Every file is marked “{DISCLOSURE}”.</p>
+        </div>
+        <ul className="flex flex-wrap gap-2" aria-label="Sample downloads">
+          {[
+            { href: downloads.pdf, label: 'Report (PDF)' },
+            { href: downloads.csv, label: 'Spreadsheet (CSV)' },
+            { href: downloads.html, label: 'Report (web page)' },
+          ].map((d) => (
+            <li key={d.href}>
+              <a href={d.href} download={d.href.endsWith('.html') ? undefined : ''} className="btn-ghost !px-3.5 !py-2 text-xs">
+                <DocIcon className="h-4 w-4" /> {d.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className="mb-6 flex flex-wrap gap-2" aria-label="Label legend">
         {(Object.keys(labelText) as Label[]).map((t) => <Tag key={t} tag={t} />)}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
-        <div role="tablist" aria-label="Companies in sample" aria-orientation="vertical" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div role="tablist" aria-label="Companies in sample" aria-orientation="vertical" className="-mx-1 flex min-w-0 snap-x gap-2 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
           {companies.map((c, i) => (
             <button
               key={c.slug}
@@ -84,7 +105,7 @@ export function SampleWork() {
               tabIndex={i === active ? 0 : -1}
               onClick={() => setActive(i)}
               onKeyDown={onKey}
-              className={`shrink-0 rounded-xl border px-4 py-3 text-left transition ${
+              className={`shrink-0 snap-start rounded-xl border px-4 py-3 text-left transition ${
                 i === active ? 'border-accent/50 bg-accent/10 text-white' : 'border-white/[0.07] bg-navy-900/50 text-slate-400 hover:text-white'
               }`}
             >
@@ -94,7 +115,7 @@ export function SampleWork() {
           ))}
         </div>
 
-        <article id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${active}`} tabIndex={0} className="card p-6 sm:p-8">
+        <article id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${active}`} tabIndex={0} className="card min-w-0 p-5 sm:p-8">
           <header className="flex flex-col gap-1 border-b border-white/[0.06] pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h3 className="text-2xl">{company.name}</h3>
@@ -110,7 +131,7 @@ export function SampleWork() {
                 <dd className="text-sm text-slate-200">
                   {f.value}
                   {f.sourceId && (
-                    <a href={`#src-${f.sourceId}`} className="ml-1 align-super text-[10px] text-accent-soft hover:underline" aria-label={`Source ${sourceIndex(f.sourceId)}`}>
+                    <a href={`#src-${f.sourceId}`} className="ml-0.5 inline-block px-1 py-1.5 align-super text-[11px] leading-none text-accent-soft hover:underline" aria-label={`Source ${sourceIndex(f.sourceId)}`}>
                       [{sourceIndex(f.sourceId)}]
                     </a>
                   )}

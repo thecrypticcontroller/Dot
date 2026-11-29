@@ -16,9 +16,9 @@ export default function App() {
         <Hero />
         <Services />
         <SampleWork />
+        <Pilot />
         <TechnicalProof />
         <Process />
-        <Pilot />
         <Contact />
       </main>
       <Footer />

@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.1.0 (2026-11-29): conversion round
+
+- **Hero**: new benefit headline "Turn Hours of B2B Research Into Actionable, Source-Backed Insights"; the brand tagline is kept above it. CTAs are "Request a Research Pilot" (prefilled email) and "View Sample Work".
+- **Services**: B2B Account Research is now the full-width lead service, listing what you receive and who it is for. RFQ & BidOps and AI Workflow Automation are secondary cards, each with "Ideal for".
+- **Sample Work**: adds downloadable report (PDF + web page) and spreadsheet (CSV). These are generated from the same verified data by `npm run samples`, carry the demonstration label and list every source. Tests fail if the downloads drift from the data. All citations, dates, labels and uncertainty notes are kept.
+- **Pilot**: new *Five-Account Research Pilot* with scope, deliverables, human review, five next steps and a "what we will not promise" list. No prices, deadlines, metrics or guarantees. The other pilot shapes stay labelled as proposals.
+- **Contact**: headline and primary CTA "Request a Research Pilot", plus a general-enquiry email. The copy-email button falls back to selecting the address when the clipboard is blocked.
+- **Build guard**: `VITE_CONTACT_EMAIL` must now be a valid address, not just contain "@". The check is shared by the app and `vite.config.ts`.
+- **Design / a11y**: Pilot now sits right after Sample Work. The nav highlights the current section, the header goes solid on scroll, Escape closes the mobile menu, and the mobile menu has a full-width CTA. Section rhythm is tighter, headings use balanced wrapping, citation targets are larger, and the 360px horizontal overflow is fixed.
+- **Tests**: 16 → 31. Tests changed only where the spec changed (headline, CTA names, proposal label wording).
+
+## 1.0.0 (2026-11-29)
+
+- Initial single-page site.

@@ -9,12 +9,36 @@ describe('App', () => {
     for (const id of ['services', 'sample-work', 'technical-proof', 'how-we-work', 'pilot', 'contact']) {
       expect(document.getElementById(id), id).toBeInTheDocument();
     }
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Research Smarter. Automate Better. Build with Confidence.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Turn Hours of B2B Research Into Actionable, Source-Backed Insights.');
+    // Brand tagline is preserved alongside the new headline.
+    expect(document.getElementById('top')).toHaveTextContent('Research Smarter. Automate Better. Build with Confidence.');
   });
 
   it('has both hero CTAs', () => {
-    expect(screen.getByRole('link', { name: /explore our work/i })).toHaveAttribute('href', '#sample-work');
-    expect(screen.getAllByRole('link', { name: /discuss a pilot/i }).length).toBeGreaterThan(0);
+    const hero = within(document.getElementById('top')!);
+    expect(hero.getByRole('link', { name: /view sample work/i })).toHaveAttribute('href', '#sample-work');
+    expect(hero.getByRole('link', { name: /request a research pilot/i }).getAttribute('href')).toMatch(/^mailto:studio@example\.test\?subject=/);
+  });
+
+  it('offers the five-account pilot with scope, deliverables, review and next steps', () => {
+    const pilot = within(document.getElementById('pilot')!);
+    expect(pilot.getByRole('heading', { name: 'The Five-Account Research Pilot' })).toBeInTheDocument();
+    for (const h of ['Scope', 'Deliverables', 'Human review', 'Next steps']) expect(pilot.getByRole('heading', { name: h })).toBeInTheDocument();
+  });
+
+  it('links sample downloads, each labelled as a demonstration', () => {
+    const section = within(document.getElementById('sample-work')!);
+    const hrefs = section.getAllByRole('link').map((a) => a.getAttribute('href'));
+    for (const f of ['.pdf', '.csv', '.html']) expect(hrefs.some((h) => h?.startsWith('/downloads/') && h.endsWith(f))).toBe(true);
+  });
+
+  it('falls back to selecting the address when clipboard is unavailable', async () => {
+    const original = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    fireEvent.click(within(document.getElementById('contact')!).getByRole('button', { name: /copy email/i }));
+    expect(await screen.findByText(/address is selected/i)).toBeInTheDocument();
+    expect(window.getSelection()?.toString()).toBe('studio@example.test');
+    Object.defineProperty(navigator, 'clipboard', { value: original, configurable: true });
   });
 
   it('shows the demonstration disclosure on the sample work', () => {
@@ -33,7 +57,7 @@ describe('App', () => {
     const text = document.getElementById('pilot')!.textContent ?? '';
     expect(text).not.toMatch(/[£$€]\s?\d/);
     expect(text).not.toMatch(/\d+\s?%/);
-    expect(text).toMatch(/Proposals — not completed projects/);
+    expect(text).toMatch(/Proposals, not completed projects/);
   });
 
   it('makes no testimonial or client claims', () => {
