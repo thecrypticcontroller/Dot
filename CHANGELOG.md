@@ -7,6 +7,7 @@
 - **Fallbacks**: still mascot image without WebGL; a single still 3D frame with prefers-reduced-motion.
 - **Offers** replace Services: Account Research Pilot £300, Company Brain Sprint £500, Regulatory Change Watch £300/month, API Change Watch £150/month. Introductory prices, proposals not yet tested with buyers. Cards tilt in 3D on hover (desktop only).
 - **Brand**: TCC logo in header and footer, apple-touch icon, © notice.
+- **Anime pass**: cel-banded toon shading, a flickering power-up aura around the mascot, screen-space speed lines on the intro and on impacts, tap/click shockwave ring with a white impact flash, pose swap to the "presenting a brief" pose on scroll with a pixel-glitch build, and slash wipes with a light streak as each section arrives. All off under reduced motion.
 - **Tests**: 31 → 33.
 
 ## 1.1.0 (2026-11-29): conversion round

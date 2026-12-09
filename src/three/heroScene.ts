@@ -57,6 +57,8 @@ const mascotFrag = /* glsl */ `
   uniform vec3 uRim;
   uniform vec3 uGlow;
   uniform vec2 uLight;
+  uniform float uFadeBottom;
+  uniform float uFlash;
   varying vec2 vUv;
   float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
   void main() {
@@ -78,7 +80,8 @@ const mascotFrag = /* glsl */ `
     float rim = pow(1.0 - n.z, 1.6);
     float side = clamp(-n.x, 0.0, 1.0);
 
-    vec3 col = c.rgb * (0.72 + 0.5 * diff);
+    float cel = floor(diff * 3.0 + 0.35) / 3.0; // anime cel bands
+    vec3 col = c.rgb * (0.7 + 0.55 * cel);
     col += uRim * rim * 0.9;
     col += vec3(0.55, 0.36, 1.0) * side * rim * 0.6;
 
@@ -87,7 +90,59 @@ const mascotFrag = /* glsl */ `
     float pulse = 0.75 + 0.25 * sin(uTime * 2.2) + eyes * 0.6 * (0.5 + 0.5 * sin(uTime * 3.1));
     col += uGlow * em * pulse * (1.2 + eyes * 1.4);
     col += uGlow * scan * 2.2;
+    col = mix(col, vec3(0.85, 0.97, 1.0), uFlash);
+    if (vUv.y < uFadeBottom && hash(floor(vUv * vec2(90.0, 200.0)) + floor(uTime * 12.0)) > vUv.y / max(uFadeBottom, 0.001)) discard;
     gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const auraFrag = /* glsl */ `
+  uniform sampler2D uMaps;
+  uniform float uTime;
+  uniform float uPower;
+  uniform float uReveal;
+  uniform vec3 uA;
+  uniform vec3 uB;
+  varying vec2 vUv;
+  void main() {
+    float flick = sin(vUv.y * 46.0 - uTime * 9.0 + sin(vUv.x * 31.0 + uTime * 2.0) * 2.4) * 0.5 + 0.5;
+    vec2 uv = vUv + vec2(0.0, -0.012 * flick * uPower);
+    float a = texture2D(uMaps, uv).b * (0.55 + 0.75 * flick) * uPower;
+    a *= smoothstep(uReveal * 1.1, uReveal * 1.1 - 0.15, vUv.y);
+    vec3 col = mix(uA, uB, smoothstep(0.3, 0.9, vUv.y + flick * 0.2));
+    gl_FragColor = vec4(col * a, a);
+  }
+`;
+
+const flatVert = /* glsl */ `
+  uniform sampler2D uMaps;
+  uniform float uDepth;
+  varying vec2 vUv;
+  void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+`;
+
+const speedVert = /* glsl */ `
+  varying vec2 vP;
+  void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+const speedFrag = /* glsl */ `
+  uniform float uTime;
+  uniform float uSpeed;
+  uniform vec2 uCenter;
+  uniform float uAspect;
+  varying vec2 vP;
+  float hash(float n){ return fract(sin(n) * 43758.5453); }
+  void main(){
+    vec2 d = vP - uCenter; d.x *= uAspect;
+    float ang = atan(d.y, d.x);
+    float r = length(d);
+    float k = floor(ang * 70.0);
+    float h = hash(k + floor(uTime * 14.0) * 7.0);
+    float thin = smoothstep(0.5, 0.0, abs(fract(ang * 70.0) - 0.5) * (3.0 + h * 6.0) );
+    float line = step(0.55, h) * thin;
+    float inner = mix(1.2, 0.38, clamp(uSpeed, 0.0, 1.0)) + h * 0.3;
+    float a = line * smoothstep(inner, inner + 0.35, r) * clamp(uSpeed, 0.0, 1.0);
+    gl_FragColor = vec4(vec3(0.8, 0.95, 1.0) * a, a * 0.85);
   }
 `;
 
@@ -182,36 +237,92 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
 
   const loader = new TextureLoader();
-  const [colorTex, mapsTex] = await Promise.all([loadTex(loader, `${import.meta.env.BASE_URL}hero/mascot.webp`), loadTex(loader, `${import.meta.env.BASE_URL}hero/mascot-maps.png`)]);
+  const B = import.meta.env.BASE_URL;
+  const [colorTex, mapsTex, colorB, mapsB] = await Promise.all([
+    loadTex(loader, `${B}hero/mascot.webp`),
+    loadTex(loader, `${B}hero/mascot-maps.png`),
+    loadTex(loader, `${B}hero/present.webp`),
+    loadTex(loader, `${B}hero/present-maps.png`),
+  ]);
   colorTex.colorSpace = SRGBColorSpace;
+  colorB.colorSpace = SRGBColorSpace;
 
-  const disposables: { dispose: () => void }[] = [colorTex, mapsTex];
+  const disposables: { dispose: () => void }[] = [colorTex, mapsTex, colorB, mapsB];
 
-  // Mascot
-  const H = 3;
-  const W = H * (540 / 1500);
-  const geo = new PlaneGeometry(W, H, small ? 70 : 110, small ? 190 : 300);
-  geo.translate(0, H / 2, 0);
-  const mat = new ShaderMaterial({
-    vertexShader: mascotVert,
-    fragmentShader: mascotFrag,
-    uniforms: {
-      uColor: { value: colorTex },
-      uMaps: { value: mapsTex },
-      uTexel: { value: new Vector2(1 / 540, 1 / 1500) },
-      uDepth: { value: 0.26 },
-      uTime: { value: 0 },
-      uReveal: { value: opts.reducedMotion ? 1 : 0 },
-      uRim: { value: CYAN.clone().multiplyScalar(0.9) },
-      uGlow: { value: CYAN },
-      uLight: { value: new Vector2(-0.4, 0.5) },
-    },
-  });
-  const mascot = new Mesh(geo, mat);
+  // Mascot poses: full-body stance, then the "presenting a brief" pose on scroll.
   const rig = new Group();
-  rig.add(mascot);
   scene.add(rig);
-  disposables.push(geo, mat);
+  const makeFigure = (color: Texture, maps: Texture, px: [number, number], h: number, y0: number, fadeBottom: number) => {
+    const w = h * (px[0] / px[1]);
+    const geo = new PlaneGeometry(w, h, small ? 70 : 110, small ? 190 : 300);
+    geo.translate(0, h / 2 + y0, 0);
+    const mat = new ShaderMaterial({
+      vertexShader: mascotVert,
+      fragmentShader: mascotFrag,
+      uniforms: {
+        uColor: { value: color },
+        uMaps: { value: maps },
+        uTexel: { value: new Vector2(1 / px[0], 1 / px[1]) },
+        uDepth: { value: 0.26 },
+        uTime: { value: 0 },
+        uReveal: { value: 0 },
+        uRim: { value: CYAN.clone().multiplyScalar(0.9) },
+        uGlow: { value: CYAN },
+        uLight: { value: new Vector2(-0.4, 0.5) },
+        uFadeBottom: { value: fadeBottom },
+        uFlash: { value: 0 },
+      },
+    });
+    const mesh = new Mesh(geo, mat);
+    // flat aura plane slightly behind: the anime "power-up" outline
+    const agw = w * 1.0;
+    const ageo = new PlaneGeometry(agw, h, 1, 1);
+    ageo.translate(0, h / 2 + y0, -0.02);
+    const amat = new ShaderMaterial({
+      vertexShader: flatVert,
+      fragmentShader: auraFrag,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: { uMaps: { value: maps }, uTime: { value: 0 }, uPower: { value: 1 }, uReveal: { value: 0 }, uA: { value: CYAN }, uB: { value: VIOLET } },
+    });
+    const aura = new Mesh(ageo, amat);
+    const g = new Group();
+    g.add(aura, mesh);
+    rig.add(g);
+    disposables.push(geo, mat, ageo, amat);
+    return { g, mat, amat };
+  };
+  const poseA = makeFigure(colorTex, mapsTex, [540, 1500], 3, 0, 0);
+  const poseB = makeFigure(colorB, mapsB, [656, 800], 2.1, 0.75, 0.14);
+  poseB.g.visible = false;
+
+  // Speed lines (screen-space), the anime impact frame
+  const speedMat = new ShaderMaterial({
+    vertexShader: speedVert,
+    fragmentShader: speedFrag,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uSpeed: { value: 0 }, uCenter: { value: new Vector2(0, 0.1) }, uAspect: { value: 1 } },
+  });
+  const speed = new Mesh(new PlaneGeometry(2, 2), speedMat);
+  speed.frustumCulled = false;
+  speed.renderOrder = 10;
+  scene.add(speed);
+  disposables.push(speedMat, speed.geometry);
+
+  // Tap shockwave
+  const shockMat = new MeshBasicMaterial({ color: CYAN, transparent: true, opacity: 0, blending: AdditiveBlending, side: DoubleSide, depthWrite: false });
+  const shock = new Mesh(new RingGeometry(0.9, 1.0, 96), shockMat);
+  shock.rotation.x = -Math.PI / 2;
+  shock.position.y = 0.03;
+  scene.add(shock);
+  disposables.push(shockMat, shock.geometry);
+  let shockT = 1;
+  let burst = opts.reducedMotion ? 0 : 1.1; // intro impact
+  let flash = 0;
 
   // Aura behind the figure
   const glowTex = glowTexture();
@@ -306,7 +417,15 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   const onPointer = (e: PointerEvent) => {
     pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
   };
-  if (!opts.reducedMotion) window.addEventListener('pointermove', onPointer, { passive: true });
+  const onTap = () => {
+    shockT = 0;
+    burst = Math.max(burst, 0.9);
+    flash = 0.5;
+  };
+  if (!opts.reducedMotion) {
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    canvas.addEventListener('pointerdown', onTap);
+  }
 
   const resize = () => {
     const w = canvas.clientWidth || 1;
@@ -323,34 +442,75 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   let raf = 0;
   let visible = true;
   let revealT = 0;
+  let pose: 'A' | 'B' = 'A';
+  let swapT = 1; // 0..1 progress of the current pose build-in
+  let lastS = 0;
+  if (opts.reducedMotion) {
+    poseA.mat.uniforms.uReveal.value = 1;
+    poseA.amat.uniforms.uReveal.value = 1;
+  }
 
   const render = (dt: number, t: number) => {
     const s = opts.getScroll();
     eased.lerp(pointer, Math.min(1, dt * 3));
 
+    const vel = Math.abs(s - lastS) / Math.max(dt, 0.001);
+    lastS = s;
+
     if (!opts.reducedMotion) {
-      revealT = Math.min(1, revealT + dt / 1.8);
-      mat.uniforms.uReveal.value = 1 - Math.pow(1 - revealT, 3);
+      revealT = Math.min(1, revealT + dt / 1.6);
+      // pose swap with an impact frame
+      const want = s > 0.16 ? 'B' : 'A';
+      if (want !== pose && revealT >= 1) {
+        pose = want;
+        swapT = 0;
+        burst = Math.max(burst, 1);
+        flash = 0.85;
+      }
+      swapT = Math.min(1, swapT + dt / 0.55);
+      const inn = pose === 'A' ? poseA : poseB;
+      const out = pose === 'A' ? poseB : poseA;
+      const k = pose === 'A' && swapT >= 1 ? 1 - Math.pow(1 - revealT, 3) : 1 - Math.pow(1 - swapT, 3);
+      inn.g.visible = true;
+      inn.mat.uniforms.uReveal.value = k;
+      inn.amat.uniforms.uReveal.value = k;
+      out.mat.uniforms.uReveal.value = 1 - k;
+      out.amat.uniforms.uReveal.value = 1 - k;
+      out.g.visible = k < 1;
+      burst = Math.max(0, burst - dt * 1.0) + Math.min(0.5, vel * 0.25) * dt * 6;
+      flash = Math.max(0, flash - dt * 3.5);
+      shockT = Math.min(1, shockT + dt / 0.9);
     }
-    mat.uniforms.uTime.value = t;
+    for (const f of [poseA, poseB]) {
+      f.mat.uniforms.uTime.value = t;
+      f.mat.uniforms.uFlash.value = flash;
+      f.amat.uniforms.uTime.value = t;
+      f.amat.uniforms.uPower.value = 0.9 + 0.35 * Math.sin(t * 1.7) + burst * 1.2 + flash;
+    }
+    speedMat.uniforms.uTime.value = t;
+    speedMat.uniforms.uSpeed.value = Math.min(1, burst);
+    speedMat.uniforms.uAspect.value = camera.aspect;
+    shock.scale.setScalar(0.6 + shockT * 4.5);
+    shockMat.opacity = (1 - shockT) * 0.9;
     floorMat.uniforms.uTime.value = t;
     dustMat.uniforms.uTime.value = t;
 
     // scroll: turn and step back; pointer: subtle look
     rig.rotation.y = eased.x * 0.32 + Math.sin(t * 0.5) * 0.05 + s * 0.55;
     rig.position.y = Math.sin(t * 1.1) * 0.03;
-    mat.uniforms.uLight.value.set(-0.4 - eased.x * 0.6, 0.5 - eased.y * 0.4);
+    for (const f of [poseA, poseB]) f.mat.uniforms.uLight.value.set(-0.4 - eased.x * 0.6, 0.5 - eased.y * 0.4);
 
     const aspect = camera.aspect;
     const dist = aspect < 0.8 ? 7.4 : 6.4;
-    camera.position.set(eased.x * 0.35, 1.55 - eased.y * 0.2 + s * 0.6, dist + s * 2.2);
-    camera.lookAt(0, 1.45 + s * 0.2, 0);
+    // follow the canvas as it scrolls up so the figure stays on screen
+    camera.position.set(eased.x * 0.35, 1.55 - eased.y * 0.2 + s * 2.9, dist + s * 1.1);
+    camera.lookAt(0, 1.45 + s * 2.7, 0);
 
     rings.forEach((r, i) => (r.rotation.z = t * (0.4 - i * 0.22)));
     panels.forEach((p, i) => {
       const a = t * 0.35 + (i / panels.length) * Math.PI * 2;
-      const rad = 1.25 + s * 1.6;
-      p.position.set(Math.cos(a) * rad, 1.2 + i * 0.42 + Math.sin(t + i) * 0.06, Math.sin(a) * rad * 0.7);
+      const rad = 1.25 + s * 0.9;
+      p.position.set(Math.cos(a) * rad, 1.2 + s * 2.4 + i * 0.42 + Math.sin(t + i) * 0.06, Math.sin(a) * rad * 0.7);
       p.lookAt(camera.position);
       (p.material as MeshBasicMaterial).opacity = 0.85 * (0.55 + 0.45 * Math.max(0, Math.sin(a) * -1 + 0.4)) * (1 - s * 0.6);
     });
@@ -391,6 +551,7 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener('pointermove', onPointer);
+    canvas.removeEventListener('pointerdown', onTap);
     ro.disconnect();
     io.disconnect();
     disposables.forEach((d) => d.dispose());

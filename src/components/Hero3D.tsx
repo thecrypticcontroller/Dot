@@ -22,10 +22,10 @@ export function Hero3D({ sectionId }: { sectionId: string }) {
       return;
     }
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const section = document.getElementById(sectionId);
+    const stage = canvas.parentElement ?? document.getElementById(sectionId);
     const getScroll = () => {
-      if (!section) return 0;
-      const r = section.getBoundingClientRect();
+      if (!stage) return 0;
+      const r = stage.getBoundingClientRect();
       return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
     };
     let dispose: (() => void) | undefined;

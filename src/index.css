@@ -38,10 +38,15 @@
 .tilt-inner { transform: translateZ(28px); }
 .tilt-shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 214, 255, 0.12), transparent 45%); }
 .tilt:hover .tilt-shine { opacity: 1; }
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
-.reveal.is-visible { opacity: 1; transform: none; }
+.reveal { position: relative; opacity: 0; transform: translateX(-28px) skewX(-6deg); clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.9,.2,1.15), clip-path .7s cubic-bezier(.7,0,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; clip-path: polygon(-12% 0, 112% 0, 112% 100%, -12% 100%); }
+/* anime slash: a bright streak that cuts across as the section arrives */
+.reveal::after { content: ''; position: absolute; top: -8px; left: -10%; width: 38%; height: 3px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, #38d6ff 40%, #fff 50%, #a78bfa 60%, transparent); box-shadow: 0 0 18px #38d6ff; transform: skewX(-30deg); }
+.reveal.is-visible::after { animation: slash .8s cubic-bezier(.7,0,.2,1) .05s both; }
+@keyframes slash { 0% { opacity: 0; left: -40%; } 25% { opacity: 1; } 100% { opacity: 0; left: 110%; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .reveal { opacity: 1; transform: none; transition: none; clip-path: none; }
+  .reveal::after { display: none; }
   .tilt { transform: none; transition: none; }
 }
