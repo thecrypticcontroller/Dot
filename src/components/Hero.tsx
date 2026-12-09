@@ -11,16 +11,17 @@ const commitments = [
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      <div aria-hidden="true" data-speed="0.35" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
       <div className="container-x relative grid items-center gap-0 pt-2 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.08fr_0.92fr] lg:pt-0">
         <div className="relative z-10 -mt-12 pb-12 pt-0 lg:mt-0 lg:py-16">
           <p className="eyebrow">{site.descriptor}</p>
           <p className="mt-4 text-sm font-medium text-slate-400 sm:text-base">
             Research Smarter. <span className="text-cyan-glow">Automate Better.</span> Build with Confidence.
           </p>
-          <h1 className="mt-4 max-w-3xl text-[2.25rem] leading-[1.1] sm:text-6xl sm:leading-[1.05]">
+          <h1 data-hero-title className="mt-4 max-w-3xl text-[2.25rem] leading-[1.1] sm:text-6xl sm:leading-[1.05]">
             Turn Hours of B2B Research Into <span className="text-gradient">Actionable, Source-Backed</span> Insights.
           </h1>
+          <div data-hero-copy>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
             Account briefs, company knowledge maps and change watches, built by an AI-native studio and checked by a person. Every
             figure cited and dated. Start small and judge the output yourself.
@@ -41,6 +42,7 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          </div>
         </div>
         <div className="hero-stage relative order-first -mx-5 h-[54svh] min-h-[380px] sm:mx-0 lg:order-none lg:-mr-[6vw] lg:h-[calc(100svh-4rem)]">
           <Hero3D sectionId="top" />

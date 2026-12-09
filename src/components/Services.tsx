@@ -74,7 +74,7 @@ function OfferCard({ o }: { o: Offer }) {
         </div>
         <h3 className="mt-5 text-xl sm:text-2xl">{o.title}</h3>
         <p className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-semibold text-white">{o.price}</span>
+          <span className="text-3xl font-semibold text-white" data-count={o.price.replace(/\D/g, '')} data-prefix="£">{o.price}</span>
           <span className="text-sm text-slate-400">{o.cadence}</span>
         </p>
         <p className="mt-3 text-sm leading-relaxed text-slate-400">{o.summary}</p>
@@ -101,10 +101,12 @@ export function Services() {
       title="Four ways to start. Finished work, not software."
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >
-      <div className="grid gap-5 md:grid-cols-2" style={{ perspective: '1200px' }}>
-        {offers.map((o) => (
-          <OfferCard key={o.title} o={o} />
-        ))}
+      <div data-rail className="rail">
+        <div className="offers-grid grid gap-5 md:grid-cols-2" style={{ perspective: '1200px' }}>
+          {offers.map((o) => (
+            <OfferCard key={o.title} o={o} />
+          ))}
+        </div>
       </div>
       <div className="mt-6 flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>

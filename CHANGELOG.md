@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.0 (2026-12-09): scroll motion graphics
+
+- **GSAP ScrollTrigger + Lenis** smooth scroll (wheel only; touch stays native). Loaded as a separate chunk (~66 kB gzip), never in tests.
+- **Morphing backdrop**: one fixed shape morphs circle → hexagon → anime impact burst → TCC chevron → diamond as you scroll the page (MorphSVG), turning and shifting colour, with a dashed orbit ring.
+- **Kinetic type**: hero headline words rise in, then fly apart as you scroll away; every section title rises in character by character from a mask (SplitText).
+- **Velocity marquees**: two outlined/solid type bands that speed up and skew with scroll speed.
+- **Glassmorphism** cards: blurred glass, gradient hairline border, a light sheen that sweeps as they pass.
+- **Counters**: offer prices count up when they enter.
+- **Pinned horizontal rail** for the four offers on wide screens, cards swinging in from 3D.
+- **Parallax** hero grid; explainer speed lines spin with progress; pose changes open with a circular iris.
+- **Fix**: section reveals never fired on phones (Chrome clips intersection by the element's own clip-path). Now observes the parent.
+- Reduced motion: none of the above runs.
+
 ## 1.3.0 (2026-12-09): explainer site and anime opening
 
 - **Anime opening**: 3.9 s title sequence on first visit (speed lines, impact flashes, colour slash bars, mascot close-up, stamped title card "EP.01"), then a shutter cut into the site. Skip button, click or any key skips. Plays once per session; never under reduced motion.
