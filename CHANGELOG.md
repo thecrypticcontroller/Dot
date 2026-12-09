@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-09): explainer site and anime opening
+
+- **Anime opening**: 3.9 s title sequence on first visit (speed lines, impact flashes, colour slash bars, mascot close-up, stamped title card "EP.01"), then a shutter cut into the site. Skip button, click or any key skips. Plays once per session; never under reduced motion.
+- **Explainer story**: new section after the hero that plays the 30 s explainer script as a scroll story: five pinned scenes, pose changes with anime impact frames, subtitles with progress bar, and an end CTA. "Watch the 30-second video" opens the original explainer (720p, 2 MB). Reduced motion gets a static five-card storyboard.
+- **Prices** checked against public market rates (see project research note): Company Brain Sprint £500 → £750, Regulatory Change Watch £300 → £400/month. Pilot (£300, five accounts) and API Change Watch (£150/month) unchanged.
+- **Fix**: no horizontal overflow on phones while sections animate in.
+- **Tests**: 33 → 34.
+
 ## 1.2.0 (2026-12-09): 3D hero and offers
 
 - **3D hero**: the TCC mascot from the brand videos, rendered in three.js as an inflated, rim-lit figure with glowing eyes and trims, a scan-line build-in, holo panels for each offer, a moving grid floor and dust. Follows the pointer and turns as you scroll.

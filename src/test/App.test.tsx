@@ -85,8 +85,8 @@ describe('3D site additions', () => {
     const offers = within(document.getElementById('services')!);
     const expected: [string, string][] = [
       ['Account Research Pilot', '£300'],
-      ['Company Brain Sprint', '£500'],
-      ['Regulatory Change Watch', '£300'],
+      ['Company Brain Sprint', '£750'],
+      ['Regulatory Change Watch', '£400'],
       ['API Change Watch', '£150'],
     ];
     for (const [title, price] of expected) {
@@ -94,6 +94,14 @@ describe('3D site additions', () => {
       expect(card).toHaveTextContent(price);
     }
     expect(offers.getByText('Research, not legal advice.')).toBeInTheDocument();
+  });
+
+  it('tells the explainer story in five scenes and offers the video', () => {
+    const story = within(document.getElementById('story')!);
+    expect(story.getAllByRole('listitem')).toHaveLength(5);
+    expect(story.getByText(/Five accounts. Three hundred pounds./)).toBeInTheDocument();
+    fireEvent.click(story.getByRole('button', { name: /watch the 30-second video/i }));
+    expect(screen.getByRole('dialog', { name: 'Explainer video' })).toBeInTheDocument();
   });
 
   it('shows the still mascot when WebGL is unavailable', () => {

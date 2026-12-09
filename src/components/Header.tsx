@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { site } from '../config';
 
 const navItems = [
+  { href: '#story', label: 'Explainer' },
   { href: '#services', label: 'Offers' },
   { href: '#sample-work', label: 'Sample Work' },
   { href: '#pilot', label: 'Pilot' },
-  { href: '#technical-proof', label: 'Technical Proof' },
   { href: '#how-we-work', label: 'How We Work' },
   { href: '#contact', label: 'Contact' },
 ];

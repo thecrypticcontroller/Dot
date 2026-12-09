@@ -30,7 +30,7 @@ const offers: Offer[] = [
     icon: <FlowIcon />,
     tag: 'Sprint',
     title: 'Company Brain Sprint',
-    price: '£500',
+    price: '£750',
     cadence: 'one week',
     summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your AI tools can actually use.',
     includes: ['Structured knowledge map of how you work', 'Skills file for Claude or your agent tool', 'Three working automation prompts'],
@@ -41,7 +41,7 @@ const offers: Offer[] = [
     icon: <DocIcon />,
     tag: 'Monthly',
     title: 'Regulatory Change Watch',
-    price: '£300',
+    price: '£400',
     cadence: 'per month',
     summary: 'A weekly digest for one jurisdiction and one topic, every item linked to the primary source.',
     includes: ['Weekly change digest', 'Questions to raise with your counsel', 'Archive of every item and source'],
@@ -108,7 +108,7 @@ export function Services() {
       </div>
       <div className="mt-6 flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          Introductory prices in GBP. Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
+          Introductory prices in GBP, set against public market rates checked December 2026. Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
         </p>
         <a href="#sample-work" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-accent-soft hover:text-white">
           See the research sample <ArrowIcon />

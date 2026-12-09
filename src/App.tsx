@@ -7,13 +7,17 @@ import { Process } from './components/Process';
 import { Pilot } from './components/Pilot';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
+import { AnimeIntro } from './components/AnimeIntro';
+import { Story } from './components/Story';
 
 export default function App() {
   return (
     <>
+      <AnimeIntro />
       <Header />
       <main id="main">
         <Hero />
+        <Story />
         <Services />
         <SampleWork />
         <Pilot />
