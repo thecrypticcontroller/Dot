@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="border-t border-white/[0.06] py-10">
       <div className="container-x flex flex-col gap-4 text-sm text-slate-500 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="flex items-center gap-2 font-semibold text-slate-300"><img src="/tcc-logo.webp" alt="" width={24} height={24} className="h-6 w-6 rounded" />{site.name}</p>
+          <p className="flex items-center gap-2 font-semibold text-slate-300"><img src={`${import.meta.env.BASE_URL}tcc-logo.webp`} alt="" width={24} height={24} className="h-6 w-6 rounded" />{site.name}</p>
           <p className="mt-1">{site.descriptor}</p>
         </div>
         <p className="max-w-xl md:text-right">

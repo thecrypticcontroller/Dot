@@ -49,7 +49,7 @@ export function Hero3D({ sectionId }: { sectionId: string }) {
   return (
     <div className="relative h-full w-full" data-hero-3d={state}>
       <img
-        src="/hero/mascot-static.webp"
+        src={`${import.meta.env.BASE_URL}hero/mascot-static.webp`}
         alt=""
         width={360}
         height={1000}

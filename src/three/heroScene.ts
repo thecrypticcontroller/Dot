@@ -182,7 +182,7 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
 
   const loader = new TextureLoader();
-  const [colorTex, mapsTex] = await Promise.all([loadTex(loader, '/hero/mascot.webp'), loadTex(loader, '/hero/mascot-maps.png')]);
+  const [colorTex, mapsTex] = await Promise.all([loadTex(loader, `${import.meta.env.BASE_URL}hero/mascot.webp`), loadTex(loader, `${import.meta.env.BASE_URL}hero/mascot-maps.png`)]);
   colorTex.colorSpace = SRGBColorSpace;
 
   const disposables: { dispose: () => void }[] = [colorTex, mapsTex];

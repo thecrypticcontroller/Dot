@@ -51,7 +51,7 @@ export function Header() {
       </a>
       <div className="container-x flex h-16 items-center justify-between gap-6">
         <a href="#top" className="flex shrink-0 items-center gap-2.5 text-white" aria-label={`${site.name}, home`}>
-          <img src="/tcc-logo.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
+          <img src={`${import.meta.env.BASE_URL}tcc-logo.webp`} alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="text-sm font-semibold tracking-tight sm:text-base">{site.name}</span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
