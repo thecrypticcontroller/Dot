@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-09): 3D hero and offers
+
+- **3D hero**: the TCC mascot from the brand videos, rendered in three.js as an inflated, rim-lit figure with glowing eyes and trims, a scan-line build-in, holo panels for each offer, a moving grid floor and dust. Follows the pointer and turns as you scroll.
+- **Performance**: three.js is lazy-loaded (separate chunk, ~120 kB gzip), pixel ratio capped (1.25 on phones), lighter meshes on small screens, no post-processing, rendering pauses off-screen and in hidden tabs.
+- **Fallbacks**: still mascot image without WebGL; a single still 3D frame with prefers-reduced-motion.
+- **Offers** replace Services: Account Research Pilot £300, Company Brain Sprint £500, Regulatory Change Watch £300/month, API Change Watch £150/month. Introductory prices, proposals not yet tested with buyers. Cards tilt in 3D on hover (desktop only).
+- **Brand**: TCC logo in header and footer, apple-touch icon, © notice.
+- **Tests**: 31 → 33.
+
 ## 1.1.0 (2026-11-29): conversion round
 
 - **Hero**: new benefit headline "Turn Hours of B2B Research Into Actionable, Source-Backed Insights"; the brand tagline is kept above it. CTAs are "Request a Research Pilot" (prefilled email) and "View Sample Work".

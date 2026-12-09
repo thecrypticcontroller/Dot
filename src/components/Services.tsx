@@ -1,61 +1,95 @@
 import type { ReactNode } from 'react';
 import { Section } from './Section';
 import { ArrowIcon, CheckIcon, DocIcon, FlowIcon, SearchIcon } from './Icons';
+import { useTilt } from '../useTilt';
 
-interface Service {
+interface Offer {
   icon: ReactNode;
+  tag: string;
   title: string;
+  price: string;
+  cadence: string;
   summary: string;
-  deliverables: string[];
-  idealFor: string[];
+  includes: string[];
+  for: string;
+  note?: string;
 }
 
-const primary: Service = {
-  icon: <SearchIcon />,
-  title: 'B2B Account Research',
-  summary:
-    'Source-linked company profiles, market maps and prospect qualification notes. Each fact carries a citation, a check date and a confidence label, so your team knows what it can quote and what still needs checking.',
-  deliverables: [
-    'Account briefs: business focus, latest reported figures, recent public changes',
-    'Citations with publication and access dates',
-    'Confidence labels and explicit uncertainty notes',
-    'Analyst notes kept separate from sourced facts',
-    'Spreadsheet export ready for your CRM or pitch deck',
-  ],
-  idealFor: [
-    'Agencies preparing new-business pitches',
-    'B2B sales and partnership teams qualifying target accounts',
-    'Consultancies needing fast, checkable background on a market',
-  ],
-};
-
-const secondary: Service[] = [
+const offers: Offer[] = [
   {
-    icon: <DocIcon />,
-    title: 'RFQ & BidOps Automation',
-    summary: 'Organise tender documents, pull out requirements and track submissions so proposal teams spend time on the answer, not the admin.',
-    deliverables: ['Requirement and deadline extraction', 'Draft compliance matrix for human review', 'Document intake and tagging workflow', 'Submission tracker'],
-    idealFor: ['Bid managers and proposal teams', 'Suppliers to the public sector'],
+    icon: <SearchIcon />,
+    tag: 'Lead offer',
+    title: 'Account Research Pilot',
+    price: '£300',
+    cadence: 'one-off pilot',
+    summary: 'Five target accounts researched from public sources, each with evidence links, a recent trigger and an outreach angle.',
+    includes: ['One brief per account, every fact cited and dated', 'Likely buyer role and why now', 'Spreadsheet export for your CRM'],
+    for: 'Agencies and B2B teams preparing pitches or outreach',
   },
   {
     icon: <FlowIcon />,
-    title: 'AI Workflow Automation',
-    summary: 'Custom AI-assisted workflows, API integrations and document processing, with human review where an output feeds a real decision.',
-    deliverables: ['Workflow mapping and scoping', 'Working prototype on your real inputs', 'API and tool integrations', 'Handover notes and runbook'],
-    idealFor: ['Operations teams with a repetitive, rules-heavy process'],
+    tag: 'Sprint',
+    title: 'Company Brain Sprint',
+    price: '£500',
+    cadence: 'one week',
+    summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your AI tools can actually use.',
+    includes: ['Structured knowledge map of how you work', 'Skills file for Claude or your agent tool', 'Three working automation prompts'],
+    for: '5 to 30 person agencies and service firms',
+    note: 'Runs on your own AI subscription. NDA on request; we keep no copies of your data.',
+  },
+  {
+    icon: <DocIcon />,
+    tag: 'Monthly',
+    title: 'Regulatory Change Watch',
+    price: '£300',
+    cadence: 'per month',
+    summary: 'A weekly digest for one jurisdiction and one topic, every item linked to the primary source.',
+    includes: ['Weekly change digest', 'Questions to raise with your counsel', 'Archive of every item and source'],
+    for: 'Compliance leads at fintech and SaaS firms, and compliance consultancies',
+    note: 'Research, not legal advice.',
+  },
+  {
+    icon: <FlowIcon />,
+    tag: 'Monthly',
+    title: 'API Change Watch',
+    price: '£150',
+    cadence: 'per month',
+    summary: 'We track the changelogs and status pages of the 10 to 15 APIs your product depends on.',
+    includes: ['Weekly breaking-change and deprecation report', 'Affected-endpoint notes', 'Early warning on sunset dates'],
+    for: 'Dev shops and product teams with many integrations',
   },
 ];
 
-function List({ items, muted = false }: { items: string[]; muted?: boolean }) {
+function OfferCard({ o }: { o: Offer }) {
+  const ref = useTilt<HTMLElement>(7);
   return (
-    <ul className={`space-y-2 text-sm ${muted ? 'text-slate-400' : 'text-slate-300'}`}>
-      {items.map((d) => (
-        <li key={d} className="flex gap-2.5">
-          <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent-soft" />
-          {d}
-        </li>
-      ))}
-    </ul>
+    <article ref={ref} className="tilt card group relative flex flex-col overflow-hidden p-7" aria-label={o.title}>
+      <div aria-hidden="true" className="tilt-shine" />
+      <div className="tilt-inner flex flex-1 flex-col">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent/15 text-cyan-glow">{o.icon}</span>
+          <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent-soft">
+            {o.tag}
+          </span>
+        </div>
+        <h3 className="mt-5 text-xl sm:text-2xl">{o.title}</h3>
+        <p className="mt-2 flex items-baseline gap-2">
+          <span className="text-3xl font-semibold text-white">{o.price}</span>
+          <span className="text-sm text-slate-400">{o.cadence}</span>
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-400">{o.summary}</p>
+        <ul className="mt-5 space-y-2 text-sm text-slate-300">
+          {o.includes.map((d) => (
+            <li key={d} className="flex gap-2.5">
+              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-glow" />
+              {d}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-auto pt-6 text-sm text-slate-500"><span className="text-slate-300">For:</span> {o.for}.</p>
+        {o.note && <p className="mt-2 text-xs text-slate-500">{o.note}</p>}
+      </div>
+    </article>
   );
 }
 
@@ -63,48 +97,22 @@ export function Services() {
   return (
     <Section
       id="services"
-      eyebrow="Services"
-      title="Research first. Automation where it removes real work."
-      intro="Account research is our lead service. Automation work is scoped separately, around one workflow and one deliverable at a time."
+      eyebrow="Offers"
+      title="Four ways to start. Finished work, not software."
+      intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >
-      <article className="card relative overflow-hidden p-7 sm:p-10">
-        <div aria-hidden="true" className="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent/15 text-accent-soft">{primary.icon}</span>
-            <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent-soft">
-              Lead service
-            </span>
-          </div>
-          <h3 className="mt-5 text-2xl sm:text-3xl">{primary.title}</h3>
-          <p className="mt-3 max-w-3xl leading-relaxed text-slate-400">{primary.summary}</p>
-          <div className="mt-8 grid gap-8 md:grid-cols-2">
-            <div>
-              <h4 className="label-sm">What you receive</h4>
-              <div className="mt-3"><List items={primary.deliverables} /></div>
-            </div>
-            <div>
-              <h4 className="label-sm">Ideal for</h4>
-              <div className="mt-3"><List items={primary.idealFor} /></div>
-              <a href="#sample-work" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-soft hover:text-white">
-                See the five-company sample <ArrowIcon />
-              </a>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        {secondary.map((s) => (
-          <article key={s.title} className="card flex flex-col p-7">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-slate-300">{s.icon}</span>
-            <h3 className="mt-5 text-xl">{s.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">{s.summary}</p>
-            <h4 className="label-sm mt-6">Typical deliverables</h4>
-            <div className="mt-3"><List items={s.deliverables} muted /></div>
-            <p className="mt-auto pt-6 text-sm text-slate-500"><span className="text-slate-300">Ideal for:</span> {s.idealFor.join('; ')}.</p>
-          </article>
+      <div className="grid gap-5 md:grid-cols-2" style={{ perspective: '1200px' }}>
+        {offers.map((o) => (
+          <OfferCard key={o.title} o={o} />
         ))}
+      </div>
+      <div className="mt-6 flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          Introductory prices in GBP. Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
+        </p>
+        <a href="#sample-work" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-accent-soft hover:text-white">
+          See the research sample <ArrowIcon />
+        </a>
       </div>
     </Section>
   );

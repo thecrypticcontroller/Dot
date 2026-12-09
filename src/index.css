@@ -28,9 +28,20 @@
   .chip { @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-300; }
 }
 
+.hero-stage { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+@media (min-width: 1024px) {
+  .hero-stage { -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 86%, transparent), linear-gradient(to bottom, #000 85%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 16%, #000 86%, transparent), linear-gradient(to bottom, #000 85%, transparent); mask-composite: intersect; }
+}
+.text-gradient { background: linear-gradient(90deg, #38d6ff, #7aa8ff 45%, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .25s ease-out, border-color .25s; will-change: transform; }
+.tilt:hover { border-color: rgba(56, 214, 255, 0.35); }
+.tilt-inner { transform: translateZ(28px); }
+.tilt-shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 214, 255, 0.12), transparent 45%); }
+.tilt:hover .tilt-shine { opacity: 1; }
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.is-visible { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
+  .tilt { transform: none; transition: none; }
 }

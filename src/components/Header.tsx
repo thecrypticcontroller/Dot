@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { site } from '../config';
 
 const navItems = [
-  { href: '#services', label: 'Services' },
+  { href: '#services', label: 'Offers' },
   { href: '#sample-work', label: 'Sample Work' },
   { href: '#pilot', label: 'Pilot' },
   { href: '#technical-proof', label: 'Technical Proof' },
@@ -51,7 +51,7 @@ export function Header() {
       </a>
       <div className="container-x flex h-16 items-center justify-between gap-6">
         <a href="#top" className="flex shrink-0 items-center gap-2.5 text-white" aria-label={`${site.name}, home`}>
-          <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7" />
+          <img src="/tcc-logo.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="text-sm font-semibold tracking-tight sm:text-base">{site.name}</span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">

@@ -31,7 +31,7 @@ const nextSteps = [
 ];
 
 const notPromised = [
-  'Published prices: each pilot is quoted after scoping',
+  'Prices for anything beyond the introductory offers above: larger work is quoted after scoping',
   'Fixed deadlines before scope is agreed',
   'Guaranteed meetings, conversions, revenue or other outcomes',
   'Non-public or personal data about individuals',

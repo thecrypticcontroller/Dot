@@ -78,6 +78,31 @@ describe('App', () => {
   });
 });
 
+describe('3D site additions', () => {
+  beforeEach(() => render(<App />));
+
+  it('lists the four offers with their introductory prices', () => {
+    const offers = within(document.getElementById('services')!);
+    const expected: [string, string][] = [
+      ['Account Research Pilot', '£300'],
+      ['Company Brain Sprint', '£500'],
+      ['Regulatory Change Watch', '£300'],
+      ['API Change Watch', '£150'],
+    ];
+    for (const [title, price] of expected) {
+      const card = offers.getByRole('article', { name: title });
+      expect(card).toHaveTextContent(price);
+    }
+    expect(offers.getByText('Research, not legal advice.')).toBeInTheDocument();
+  });
+
+  it('shows the still mascot when WebGL is unavailable', () => {
+    const hero = document.querySelector('[data-hero-3d]')!;
+    expect(hero.getAttribute('data-hero-3d')).toBe('fallback');
+    expect(hero.querySelector('img')).toHaveAttribute('src', '/hero/mascot-static.webp');
+  });
+});
+
 describe('mailto()', () => {
   it('encodes subject and body with %20 spaces', () => {
     const href = mailto('Pilot enquiry', 'Line one\nLine two');
