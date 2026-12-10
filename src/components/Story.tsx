@@ -139,11 +139,19 @@ export function Story() {
               </div>
             ))}
             <div className="st-flash" key={`f${idx}`} aria-hidden="true" />
+            <div className="lb lb-top" aria-hidden="true" />
+            <div className="lb lb-bot" aria-hidden="true" />
+            <p className="st-chapter" aria-hidden="true" key={`c${idx}`}>
+              <span>Chapter {String(idx + 1).padStart(2, '0')}</span> {scenes[idx].kicker}
+            </p>
+            <p className="st-hint" aria-hidden="true">Scroll ▸ next</p>
             <div className="st-sub" aria-live="polite">
+              <p className="st-name">Controller</p>
               <p className="st-kicker">
                 <span>{String(idx + 1).padStart(2, '0')}/{String(scenes.length).padStart(2, '0')}</span> {scenes[idx].kicker}
               </p>
-              <p className="st-line" key={`t${idx}`}>{scenes[idx].line}</p>
+              <p className="st-line" key={`t${idx}`} style={{ ['--n' as string]: scenes[idx].line.length }}>{scenes[idx].line}</p>
+              <span className="st-next" aria-hidden="true">▼</span>
               {idx === scenes.length - 1 && (
                 <a href={mailto(pilotEmail.subject, pilotEmail.body)} className="btn-primary mt-4">
                   <MailIcon /> Request a Research Pilot

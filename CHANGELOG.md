@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 (2026-12-10): game-trailer layer
+
+- **Loading screen** before the anime opening: three tilted comic panels of the mascot poses, studio name, rotating tips and a loading bar (2.6 s, skippable with the intro).
+- **Title-screen hero**: P1 player tag, skill bars, spinning radar, blinking "Press start" that jumps to the explainer.
+- **Cutscene explainer**: letterbox bars, chapter titles, game dialogue box with a "Controller" name tag, typewriter text, continue arrow, RGB-split flash on pose changes.
+- **Mission select offers**: Mission 01–04 labels, time chip, "Start mission" button that opens a prefilled email for that offer.
+- **Cinematic grade**: film grain and vignette over the whole site (grain off under reduced motion).
+- Display face: Anton (OFL, self-hosted via @fontsource). All art is the studio's own mascot; no game brand assets used.
+
 ## 1.4.0 (2026-12-09): scroll motion graphics
 
 - **GSAP ScrollTrigger + Lenis** smooth scroll (wheel only; touch stays native). Loaded as a separate chunk (~66 kB gzip), never in tests.

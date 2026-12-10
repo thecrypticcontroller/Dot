@@ -30,6 +30,7 @@ export default function App() {
     <>
       <AnimeIntro />
       <MorphBackdrop />
+      <div aria-hidden="true" className="grade" />
       <Header />
       <main id="main">
         <Hero />
