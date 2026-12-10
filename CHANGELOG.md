@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 (2026-12-10): full-page WebGL world
+
+- **WebGL world** behind every section (lazy chunk, 3.7 kB gzip + shared three.js): an iridescent shader core (simplex-noise displacement, thin-film fresnel colour) that morphs sphere → impact burst → cube → diamond → blob as the camera travels a scroll-locked spline, one station per section. It moves aside and dims where there is dense copy, and parks top-right on phones.
+- **Cursor-reactive particle field** (3,200 points desktop, 1,400 phone) that parts around the pointer.
+- **Fluid ripple + RGB split** screen pass that trails the cursor and strengthens with scroll speed.
+- **Custom cursor** with magnetic buttons (mouse devices only).
+- Perf: pixel ratio 1 on phones, 1.5 desktop; no antialias on the world (post pass instead); pauses in hidden tabs. Reduced motion or no WebGL: the SVG morph backdrop instead.
+
 ## 1.5.0 (2026-12-10): game-trailer layer
 
 - **Loading screen** before the anime opening: three tilted comic panels of the mascot poses, studio name, rotating tips and a loading bar (2.6 s, skippable with the intro).

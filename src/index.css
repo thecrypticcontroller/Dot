@@ -211,3 +211,12 @@
   .hud-start { bottom: 22%; font-size: .9rem; }
   .mission-go { font-size: .85rem; padding: 0 .8rem; }
 }
+
+/* ---------- WebGL world + cursor ---------- */
+.world { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.world.is-on { opacity: 1; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none; display: none; }
+.has-cursor .cursor { display: block; }
+.cursor i { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 1.5px solid rgba(56,214,255,.85); mix-blend-mode: screen; transition: width .25s, height .25s, margin .25s, background .25s; }
+.cursor i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; }
+.cursor.is-hot i { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(56,214,255,.15); }

@@ -136,6 +136,47 @@ export function initMotion(): () => void {
     }
   });
 
+  // Custom cursor with magnetic buttons (mouse devices only)
+  mm.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const cur = document.querySelector<HTMLElement>('.cursor');
+    if (!cur) return;
+    document.documentElement.classList.add('has-cursor');
+    const xTo = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3' });
+    const yTo = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3' });
+    const move = (e: PointerEvent) => {
+      xTo(e.clientX);
+      yTo(e.clientY);
+      const hot = (e.target as HTMLElement).closest('a, button, [role="tab"]');
+      cur.classList.toggle('is-hot', !!hot);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    const mags = gsap.utils.toArray<HTMLElement>('.btn-primary, .btn-ghost, .mission-go, .hud-start');
+    const offs = mags.map((el) => {
+      const mx = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+      const my = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+      const m = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        mx((e.clientX - (r.left + r.width / 2)) * 0.3);
+        my((e.clientY - (r.top + r.height / 2)) * 0.3);
+      };
+      const l = () => {
+        mx(0);
+        my(0);
+      };
+      el.addEventListener('pointermove', m);
+      el.addEventListener('pointerleave', l);
+      return () => {
+        el.removeEventListener('pointermove', m);
+        el.removeEventListener('pointerleave', l);
+      };
+    });
+    return () => {
+      window.removeEventListener('pointermove', move);
+      offs.forEach((o) => o());
+      document.documentElement.classList.remove('has-cursor');
+    };
+  });
+
   // Pinned horizontal offers rail, wide screens only
   mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
     const sec = document.querySelector<HTMLElement>('#services');

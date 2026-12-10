@@ -9,7 +9,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { AnimeIntro } from './components/AnimeIntro';
 import { Story } from './components/Story';
-import { MorphBackdrop } from './components/MorphBackdrop';
+import { World } from './components/World';
 import { Marquee } from './components/Marquee';
 import { useEffect } from 'react';
 
@@ -29,7 +29,8 @@ export default function App() {
   return (
     <>
       <AnimeIntro />
-      <MorphBackdrop />
+      <World />
+      <div aria-hidden="true" className="cursor"><i /></div>
       <div aria-hidden="true" className="grade" />
       <Header />
       <main id="main">

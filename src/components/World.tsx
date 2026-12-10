@@ -1,0 +1,35 @@
+import { useEffect, useRef, useState } from 'react';
+import { MorphBackdrop } from './MorphBackdrop';
+
+/** Full-page WebGL world behind every section. Falls back to the SVG morph backdrop. */
+export function World() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [gl, setGl] = useState(false);
+
+  useEffect(() => {
+    if (import.meta.env.MODE === 'test' || typeof WebGLRenderingContext === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const c = ref.current;
+    if (!c) return;
+    let dispose: (() => void) | undefined;
+    let dead = false;
+    import('../three/world')
+      .then(({ mountWorld }) => {
+        if (dead) return;
+        dispose = mountWorld(c).dispose;
+        setGl(true);
+      })
+      .catch(() => setGl(false));
+    return () => {
+      dead = true;
+      dispose?.();
+    };
+  }, []);
+
+  return (
+    <>
+      <canvas ref={ref} aria-hidden="true" className={`world ${gl ? 'is-on' : ''}`} />
+      {!gl && <MorphBackdrop />}
+    </>
+  );
+}
