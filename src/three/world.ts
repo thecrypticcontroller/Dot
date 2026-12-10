@@ -298,7 +298,7 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   ]);
   // where the core sits on screen per station (keeps it beside the copy, not under it)
   const corePos = [new Vector3(2.9, -0.3, -1.5), new Vector3(-2.2, 0, 0), new Vector3(0, -0.4, 0), new Vector3(3.2, 0.6, -2.5), new Vector3(-3.4, 0.4, -2.5), new Vector3(4.2, 0.8, -3.5), new Vector3(5.2, 1.4, -5)];
-  const dimAt = [1, 0.9, 0.85, 0.32, 0.32, 0.3, 0];
+  const dimAt = [1, 0.9, 0.85, 0.26, 0.26, 0.24, 0];
   // Phones get their own choreography: a tighter, more vertical path, with the core kept in
   // the top band of the screen and swapping sides per episode so it never sits under the copy.
   const phonePath = new CatmullRomCurve3([
