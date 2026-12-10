@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Section } from './Section';
 import { MailIcon } from './Icons';
+import { LogoMorph } from './LogoMorph';
 import { generalEmail, hasContactEmail, mailto, pilotEmail, site } from '../config';
 
 export function Contact() {
@@ -37,6 +38,7 @@ export function Contact() {
       title="Request a Research Pilot"
       intro="Tell us which accounts you are looking at and what you need to know. If an email app does not open, copy the address and write from any client. We reply by email."
     >
+      <LogoMorph />
       <div className="card p-7 sm:p-10">
         {hasContactEmail ? (
           <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">

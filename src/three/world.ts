@@ -220,8 +220,8 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
     new Vector3(0, 0.2, 8.5),
   ]);
   // where the core sits on screen per station (keeps it beside the copy, not under it)
-  const corePos = [new Vector3(2.9, -0.3, -1.5), new Vector3(-2.2, 0, 0), new Vector3(0, -0.4, 0), new Vector3(3.2, 0.6, -2.5), new Vector3(-3.4, 0.4, -2.5), new Vector3(3, 0, -1), new Vector3(0, 0, 0)];
-  const dimAt = [1, 0.9, 0.85, 0.32, 0.32, 0.55, 1];
+  const corePos = [new Vector3(2.9, -0.3, -1.5), new Vector3(-2.2, 0, 0), new Vector3(0, -0.4, 0), new Vector3(3.2, 0.6, -2.5), new Vector3(-3.4, 0.4, -2.5), new Vector3(4.2, 0.8, -3.5), new Vector3(5.2, 1.4, -5)];
+  const dimAt = [1, 0.9, 0.85, 0.32, 0.32, 0.3, 0];
   const phonePos = new Vector3(1.7, 2.1, -1.5);
   const shapesAt = [0, 2, 1, 3, 4, 2, 0];
 
@@ -301,7 +301,7 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
     const sc = aspect < 0.8 ? 0.6 : 1.15;
     const dim = dimAt[i0] + (dimAt[i1] - dimAt[i0]) * f;
     coreMat.uniforms.uDim.value += ((aspect < 0.8 ? dim * 0.6 : dim) - coreMat.uniforms.uDim.value) * Math.min(1, dt * 3);
-    core.scale.setScalar(sc);
+    core.scale.setScalar(sc * Math.max(0.001, Math.min(1, coreMat.uniforms.uDim.value / 0.35)));
 
     // cursor in world, on the plane through the core
     mWorld.set(mouseNdc.x, mouseNdc.y, 0.5).unproject(camera).sub(camera.position).normalize();

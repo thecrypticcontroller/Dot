@@ -220,3 +220,49 @@
 .cursor i { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 1.5px solid rgba(56,214,255,.85); mix-blend-mode: screen; transition: width .25s, height .25s, margin .25s, background .25s; }
 .cursor i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff; }
 .cursor.is-hot i { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(56,214,255,.15); }
+
+/* ---- Round: Hyperflow clarity + Kota logo ---- */
+.offer-featured { box-shadow: 0 0 0 1px rgba(56,214,255,.55), 0 20px 60px -20px rgba(56,214,255,.45); }
+.offer-ribbon { position: absolute; top: 14px; right: -34px; z-index: 3; transform: rotate(35deg); background: #38d6ff; color: #04121c; font: 700 11px/1 ui-sans-serif, system-ui; letter-spacing: .12em; text-transform: uppercase; padding: 6px 40px; }
+.offer-featured .rounded-full.border { visibility: hidden; }
+.offer-outcome { font-family: Anton, Impact, sans-serif; font-size: 1.15rem; letter-spacing: .02em; color: #e2e8f0; }
+.offer-picked { outline: 2px solid #38d6ff; outline-offset: 4px; animation: pickPulse 1.2s ease-out 1; }
+@keyframes pickPulse { 0% { outline-offset: 16px; outline-color: transparent; } 100% { outline-offset: 4px; } }
+
+.finder { padding: 1.4rem 1.5rem; }
+.finder-opts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.finder-opt { border: 1px solid rgba(148,163,184,.3); border-radius: 999px; padding: .55rem 1rem; font-size: .875rem; color: #cbd5e1; background: rgba(255,255,255,.03); transition: all .25s; }
+.finder-opt:hover { border-color: #38d6ff; color: #fff; }
+.finder-opt[aria-pressed="true"] { background: #38d6ff; color: #04121c; border-color: #38d6ff; font-weight: 600; }
+.finder-out { min-height: 1.5rem; margin-top: 1rem; font-size: .9rem; color: #94a3b8; }
+.finder-out strong { color: #fff; }
+.finder-out a { color: #38d6ff; font-weight: 600; margin-left: .25rem; white-space: nowrap; }
+
+.compare { padding: 1.2rem 1.4rem; overflow-x: auto; }
+.compare table { width: 100%; border-collapse: collapse; font-size: .875rem; min-width: 560px; }
+.compare caption { text-align: left; padding-bottom: .8rem; }
+.compare th, .compare td { text-align: left; padding: .7rem .6rem; border-top: 1px solid rgba(255,255,255,.07); color: #cbd5e1; vertical-align: top; }
+.compare thead th { color: #64748b; font-weight: 600; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; border-top: 0; }
+.compare tbody th { color: #fff; font-weight: 600; }
+.compare td span { color: #64748b; font-size: .78rem; }
+.compare tbody tr:first-child th, .compare tbody tr:first-child td { color: #38d6ff; }
+
+.faq-list { display: grid; gap: .75rem; max-width: 52rem; }
+.faq-item { padding: 0; }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-no { font: 400 .9rem Anton, Impact, sans-serif; color: #38d6ff; letter-spacing: .08em; }
+.faq-q { flex: 1; color: #fff; font-weight: 600; }
+.faq-plus { position: relative; width: 14px; height: 14px; flex: none; }
+.faq-plus::before, .faq-plus::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: #38d6ff; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.faq-plus::after { transform: rotate(90deg); }
+.faq-item[open] .faq-plus::after { transform: rotate(0); }
+.faq-item[open] { border-color: rgba(56,214,255,.4); }
+.faq-a { padding: 0 1.3rem 1.2rem 3.3rem; color: #94a3b8; line-height: 1.65; font-size: .95rem; animation: faqIn .45s ease both; }
+@keyframes faqIn { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+
+.logo-morph { position: relative; height: 260px; margin-bottom: 1.5rem; }
+.logo-morph canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
+.logo-morph-hint { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #475569; }
+@media (max-width: 640px) { .logo-morph { height: 190px; } .faq-a { padding-left: 1.3rem; } .offer-ribbon { right: -40px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .offer-picked { animation: none; } }

@@ -7,6 +7,7 @@ const navItems = [
   { href: '#sample-work', label: 'Sample Work' },
   { href: '#pilot', label: 'Pilot' },
   { href: '#how-we-work', label: 'How We Work' },
+  { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'Contact' },
 ];
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 - 2026-12-10
+- Kota-style particle logo in Contact: morphs TCC word, logo mark and dot; scatters from the cursor; click to morph.
+- Hyperflow-style clarity: "Find your mission" picker, "Start here" pilot, compare-at-a-glance table, 8-question FAQ (nav link added).
+- WebGL core shrinks away at the end so the particle logo takes over.
+
 ## 1.6.0 (2026-12-10): full-page WebGL world
 
 - **WebGL world** behind every section (lazy chunk, 3.7 kB gzip + shared three.js): an iridescent shader core (simplex-noise displacement, thin-film fresnel colour) that morphs sphere → impact burst → cube → diamond → blob as the camera travels a scroll-locked spline, one station per section. It moves aside and dims where there is dense copy, and parks top-right on phones.

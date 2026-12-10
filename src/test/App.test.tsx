@@ -104,6 +104,20 @@ describe('3D site additions', () => {
     expect(screen.getByRole('dialog', { name: 'Explainer video' })).toBeInTheDocument();
   });
 
+  it('suggests an offer from the mission finder and compares all four', () => {
+    const offers = within(document.getElementById('services')!);
+    fireEvent.click(offers.getByRole('button', { name: 'Rules keep changing on us' }));
+    expect(offers.getByText(/Best fit:/)).toHaveTextContent('Regulatory Change Watch, £400 per month');
+    expect(offers.getByRole('article', { name: 'Regulatory Change Watch' })).toHaveClass('offer-picked');
+    expect(within(offers.getByRole('table')).getAllByRole('row')).toHaveLength(5);
+  });
+
+  it('answers buyer questions in an FAQ', () => {
+    const faq = document.getElementById('faq')!;
+    expect(faq.querySelectorAll('details')).toHaveLength(8);
+    expect(faq).toHaveTextContent('Is the Regulatory Change Watch legal advice?');
+  });
+
   it('shows the still mascot when WebGL is unavailable', () => {
     const hero = document.querySelector('[data-hero-3d]')!;
     expect(hero.getAttribute('data-hero-3d')).toBe('fallback');

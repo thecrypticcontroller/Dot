@@ -11,6 +11,7 @@ import { AnimeIntro } from './components/AnimeIntro';
 import { Story } from './components/Story';
 import { World } from './components/World';
 import { Marquee } from './components/Marquee';
+import { Faq } from './components/Faq';
 import { useEffect } from 'react';
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
         <Pilot />
         <TechnicalProof />
         <Process />
+        <Faq />
         <Contact />
       </main>
       <Footer />

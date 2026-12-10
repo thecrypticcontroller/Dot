@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Section } from './Section';
 import { ArrowIcon, CheckIcon, DocIcon, FlowIcon, SearchIcon } from './Icons';
 import { useTilt } from '../useTilt';
@@ -14,6 +14,8 @@ interface Offer {
   summary: string;
   includes: string[];
   for: string;
+  outcome: string;
+  need: string;
   note?: string;
 }
 
@@ -28,6 +30,8 @@ const offers: Offer[] = [
     summary: 'Five target accounts researched from public sources, each with evidence links, a recent trigger and an outreach angle.',
     includes: ['One brief per account, every fact cited and dated', 'Likely buyer role and why now', 'Spreadsheet export for your CRM'],
     for: 'Agencies and B2B teams preparing pitches or outreach',
+    outcome: 'Five pitch-ready account briefs.',
+    need: 'I need better prospects to pitch',
   },
   {
     icon: <FlowIcon />,
@@ -39,6 +43,8 @@ const offers: Offer[] = [
     summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your AI tools can actually use.',
     includes: ['Structured knowledge map of how you work', 'Skills file for Claude or your agent tool', 'Three working automation prompts'],
     for: '5 to 30 person agencies and service firms',
+    outcome: 'Your know-how, usable by AI.',
+    need: "Our team's know-how is scattered",
     note: 'Runs on your own AI subscription. NDA on request; we keep no copies of your data.',
   },
   {
@@ -51,6 +57,8 @@ const offers: Offer[] = [
     summary: 'A weekly digest for one jurisdiction and one topic, every item linked to the primary source.',
     includes: ['Weekly change digest', 'Questions to raise with your counsel', 'Archive of every item and source'],
     for: 'Compliance leads at fintech and SaaS firms, and compliance consultancies',
+    outcome: 'No missed rule changes.',
+    need: 'Rules keep changing on us',
     note: 'Research, not legal advice.',
   },
   {
@@ -63,13 +71,16 @@ const offers: Offer[] = [
     summary: 'We track the changelogs and status pages of the 10 to 15 APIs your product depends on.',
     includes: ['Weekly breaking-change and deprecation report', 'Affected-endpoint notes', 'Early warning on sunset dates'],
     for: 'Dev shops and product teams with many integrations',
+    outcome: 'No surprise API breakages.',
+    need: 'Third-party APIs keep breaking',
   },
 ];
 
-function OfferCard({ o, n }: { o: Offer; n: number }) {
+function OfferCard({ o, n, picked }: { o: Offer; n: number; picked: boolean }) {
   const ref = useTilt<HTMLElement>(7);
   return (
-    <article ref={ref} className="tilt card group relative flex flex-col overflow-hidden p-7" aria-label={o.title}>
+    <article ref={ref} className={`tilt card group relative flex flex-col overflow-hidden p-7${n === 1 ? ' offer-featured' : ''}${picked ? ' offer-picked' : ''}`} aria-label={o.title}>
+      {n === 1 && <span className="offer-ribbon">Start here</span>}
       <div aria-hidden="true" className="tilt-shine" />
       <div className="tilt-inner flex flex-1 flex-col">
         <div className="flex items-center justify-between gap-3">
@@ -84,7 +95,8 @@ function OfferCard({ o, n }: { o: Offer; n: number }) {
           <span className="text-3xl font-semibold text-white" data-count={o.price.replace(/\D/g, '')} data-prefix="£">{o.price}</span>
           <span className="text-sm text-slate-400">{o.cadence}</span>
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-slate-400">{o.summary}</p>
+        <p className="offer-outcome mt-3">{o.outcome}</p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">{o.summary}</p>
         <ul className="mt-5 space-y-2 text-sm text-slate-300">
           {o.includes.map((d) => (
             <li key={d} className="flex gap-2.5">
@@ -107,6 +119,7 @@ function OfferCard({ o, n }: { o: Offer; n: number }) {
 }
 
 export function Services() {
+  const [pick, setPick] = useState<number | null>(null);
   return (
     <Section
       id="services"
@@ -114,12 +127,49 @@ export function Services() {
       title="Four ways to start. Finished work, not software."
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >
-      <div data-rail className="rail">
-        <div className="offers-grid grid gap-5 md:grid-cols-2" style={{ perspective: '1200px' }}>
-          {offers.map((o) => (
-            <OfferCard key={o.title} o={o} n={offers.indexOf(o) + 1} />
+      <div className="finder card">
+        <p className="label-sm">Find your mission</p>
+        <p className="mt-1 text-sm text-slate-400">What is slowing you down?</p>
+        <div className="finder-opts" role="group" aria-label="Find your mission">
+          {offers.map((o, i) => (
+            <button key={o.need} type="button" aria-pressed={pick === i} className="finder-opt" onClick={() => setPick(i)}>
+              {o.need}
+            </button>
           ))}
         </div>
+        <p aria-live="polite" className="finder-out">
+          {pick !== null && (
+            <>
+              Best fit: <strong>{offers[pick].title}</strong>, {offers[pick].price} {offers[pick].cadence}. {offers[pick].outcome}{' '}
+              <a href={mailto(`Offer: ${offers[pick].title}`, `Hello,\n\nWe are interested in the ${offers[pick].title}.\n\nCompany:\nWhat we need:\n\nThanks,`)}>Start this mission ▸</a>
+            </>
+          )}
+        </p>
+      </div>
+      <div data-rail className="rail mt-8">
+        <div className="offers-grid grid gap-5 md:grid-cols-2" style={{ perspective: '1200px' }}>
+          {offers.map((o, i) => (
+            <OfferCard key={o.title} o={o} n={i + 1} picked={pick === i} />
+          ))}
+        </div>
+      </div>
+      <div className="compare card mt-8" role="region" aria-label="Compare offers">
+        <table>
+          <caption className="label-sm">Compare at a glance</caption>
+          <thead>
+            <tr><th scope="col">Offer</th><th scope="col">Price</th><th scope="col">Time</th><th scope="col">You get</th></tr>
+          </thead>
+          <tbody>
+            {offers.map((o) => (
+              <tr key={o.title}>
+                <th scope="row">{o.title}</th>
+                <td>{o.price} <span>{o.cadence}</span></td>
+                <td>{o.time}</td>
+                <td>{o.outcome}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <div className="mt-6 flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
