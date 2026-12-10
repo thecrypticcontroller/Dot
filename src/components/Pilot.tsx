@@ -1,6 +1,7 @@
 import { Section } from './Section';
 import { CheckIcon, MailIcon } from './Icons';
 import { mailto, pilotEmail } from '../config';
+import { eyebrow } from '../episodes';
 
 const scope = [
   'Up to five target accounts that you name, or criteria we agree on to choose them',
@@ -62,7 +63,7 @@ export function Pilot() {
   return (
     <Section
       id="pilot"
-      eyebrow="EP06 · Built with confidence · Paid pilot"
+      eyebrow={eyebrow('pilot', 'Paid pilot')}
       title="The Five-Account Research Pilot"
       intro="A small, paid, clearly scoped first engagement. You get five account briefs built the way the sample is built, and can judge real output rather than a sales deck."
     >

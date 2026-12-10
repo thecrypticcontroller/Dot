@@ -1,23 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { epNo, episodes, onEpisode } from '../episodes';
 
+export const TITLE_CARD_MS = 1100;
+
 /**
- * Cinematic title card when the visitor enters a new episode: letterbox bars, a thin flash and
- * "EP0N · TITLE". Decorative only (the section eyebrow carries the text), never blocks input,
- * once per episode per visit, off for reduced motion.
+ * Cinematic title card when the visitor enters a new episode: letterbox bars, a cyan impact flash,
+ * the episode number and title. Decorative (the section eyebrow carries the text): aria-hidden,
+ * pointer-events none, CSS transforms/opacity only. Once per episode per visit; a newer episode
+ * replaces the card on screen instead of queuing behind it; off for reduced motion.
  */
-export function EpisodeCard() {
+export function EpisodeTitleCard() {
   const [shown, setShown] = useState<{ i: number; key: number } | null>(null);
   const seen = useRef(new Set<number>([0])); // EP01 is introduced by the opening
   useEffect(() => {
     if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let t = 0;
+    let t: number | undefined;
+    let n = 0;
     const off = onEpisode((i) => {
       if (seen.current.has(i)) return;
       seen.current.add(i);
-      setShown({ i, key: performance.now() });
       window.clearTimeout(t);
-      t = window.setTimeout(() => setShown(null), 1300);
+      setShown({ i, key: ++n });
+      t = window.setTimeout(() => setShown(null), TITLE_CARD_MS);
     });
     return () => {
       off();

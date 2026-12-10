@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.0 - 2026-12-10 (anime universe hardening, 8-phase spec)
+- One canonical episode config (src/episodes.ts): id, title, sections, sky, particle and shell colour pairs, rim, haze + atmosphere strength, core shape, core brightness, desktop and mobile camera/core stations. Section eyebrows, index, hero tag and intro label are built from it.
+- ChapterNav is the only episode controller: one IntersectionObserver over every section, multi-section episodes, instant initial/deep-link episode, 140 ms settle against flicker, tcc:episode {id, title, index} sent only on a real change, deep links (/#pilot) and hashchange jump correctly, full cleanup.
+- WebGL world follows the episode, not the raw scroll fraction: it eases along the camera path to the active episode's station (separate phone path), morphs the core between neighbouring shapes, and blends sky, particles, shell, rim and atmosphere. A new event just retargets, so transitions never overlap or go stale. No new geometry or textures.
+- EpisodeTitleCard: 1.1 s, cyan flash, newest card replaces the one on screen, nothing queued.
+- Opening: 3400 ms + 450 ms fade = 3850 ms; 2D canvas backing store freed on exit.
+- Tests: 73 (config, controller forward/back/multi-section/gaps/fast-scroll/cleanup/deep link, title card, opening skip triggers, session, reduced motion, no audio, cleanup).
+
 ## 1.11.0 - 2026-12-10 (anime cinematic universe)
 - Seven episodes: EP01 The awakening → EP07 The next chapter. Episode index, section eyebrows, hero tag and links use narrative labels; service finder is "Choose your storyline" with the same clear service names, deliverables and price rules.
 - Opening (3.4 s + 0.45 s fade, skip any time, no scroll lock, no audio): black, one particle, swarm assembles into the core, energy wave + flash, EP01 tag + TCC title + mascot, camera pushes in.

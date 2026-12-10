@@ -1,4 +1,5 @@
 import { Section } from './Section';
+import { eyebrow } from '../episodes';
 
 const faqs: { q: string; a: string }[] = [
   {
@@ -37,7 +38,7 @@ const faqs: { q: string; a: string }[] = [
 
 export function Faq() {
   return (
-    <Section id="faq" eyebrow="EP06 · Built with confidence · FAQ" title="A few things, answered." intro="Short answers to the questions buyers ask first.">
+    <Section id="faq" eyebrow={eyebrow('faq', 'FAQ')} title="A few things, answered." intro="Short answers to the questions buyers ask first.">
       <div className="faq-list">
         {faqs.map((f, i) => (
           <details key={f.q} className="faq-item card">

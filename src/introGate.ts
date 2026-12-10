@@ -25,3 +25,10 @@ export function afterIntro(fn: () => void): () => void {
     window.clearTimeout(t);
   };
 }
+
+export const isIntroDone = () => done;
+/** Test helper. */
+export function resetIntroGate() {
+  done = false;
+  waiters.length = 0;
+}

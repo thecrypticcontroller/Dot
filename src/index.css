@@ -309,14 +309,14 @@
 
 /* Episode title card */
 .ep-card { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
-.ep-bar { position: absolute; left: 0; width: 100%; height: 7vh; background: #000; animation: ep-bar-a 1.3s cubic-bezier(.7,0,.2,1) both; }
+.ep-bar { position: absolute; left: 0; width: 100%; height: 7vh; background: #000; animation: ep-bar-a 1.1s cubic-bezier(.7,0,.2,1) both; }
 .ep-bar-a { top: 0; }
 .ep-bar-b { bottom: 0; animation-name: ep-bar-b; }
 @keyframes ep-bar-a { 0% { transform: translateY(-101%); } 18%, 78% { transform: none; } 100% { transform: translateY(-101%); } }
 @keyframes ep-bar-b { 0% { transform: translateY(101%); } 18%, 78% { transform: none; } 100% { transform: translateY(101%); } }
-.ep-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(232,251,255,.35), rgba(56,214,255,.08) 45%, transparent 70%); opacity: 0; animation: ep-flash .5s ease-out .12s both; }
+.ep-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(120,230,255,.42), rgba(56,214,255,.12) 45%, transparent 70%); opacity: 0; animation: ep-flash .45s ease-out .1s both; }
 @keyframes ep-flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
-.ep-title { position: absolute; left: 50%; bottom: calc(7vh + 1rem); transform: translateX(-50%); display: flex; align-items: center; gap: .8rem; white-space: nowrap; animation: ep-title 1.3s cubic-bezier(.2,.9,.2,1) both; }
+.ep-title { position: absolute; left: 50%; bottom: calc(7vh + 1rem); transform: translateX(-50%); display: flex; align-items: center; gap: .8rem; white-space: nowrap; animation: ep-title 1.1s cubic-bezier(.2,.9,.2,1) both; }
 @keyframes ep-title { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 22% { opacity: 1; clip-path: inset(0 0 0 0); } 80% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(0 0 0 100%); } }
 .ep-no { padding: .15rem .55rem; font: 700 .78rem/1.4 ui-monospace, Menlo, monospace; letter-spacing: .2em; color: #02050c; background: #38d6ff; transform: skewX(-12deg); }
 .ep-name { font: italic 900 clamp(1.1rem, 2.6vw, 1.9rem)/1 system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 #8b5cf6, -1px -1px 0 rgba(56,214,255,.8); }

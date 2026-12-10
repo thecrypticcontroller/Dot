@@ -26,7 +26,7 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { EPISODE_EVENT } from '../episodes';
+import { EPISODE_EVENT, episodes, stationAt, type Episode } from '../episodes';
 
 const noise = /* glsl */ `
   vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -112,6 +112,7 @@ const postFrag = /* glsl */ `
   uniform float uTime;
   uniform float uShift;
   uniform vec3 uTint;
+  uniform float uAtmo;
   uniform float uFlash;
   varying vec2 vUv;
   void main(){
@@ -132,24 +133,13 @@ const postFrag = /* glsl */ `
     c.b = texture2D(tScene, uv - vec2(s, 0.0)).b;
     float v = smoothstep(1.2, 0.35, length(vUv - 0.5) * 1.6);
     // episode atmosphere: a horizon haze in the episode colour, plus an impact flash on cuts
-    c += uTint * (0.15 + 0.85 * smoothstep(0.9, 0.0, vUv.y)) * 0.6;
+    c += uTint * (0.15 + 0.85 * smoothstep(0.9, 0.0, vUv.y)) * uAtmo;
     c += vec3(0.85, 0.96, 1.0) * uFlash * 0.28 * smoothstep(1.1, 0.0, length(vUv - 0.5));
     gl_FragColor = vec4(c * v, 1.0);
   }
 `;
 
-/** One environment per episode: sky, particle pair, shell pair, core rim light, horizon haze. */
-type Env = { sky: string; pA: number[]; pB: number[]; sA: number[]; sB: number[]; rim: number[]; tint: number[] };
-const envs: Env[] = [
-  { sky: '#050b18', pA: [0.3, 0.85, 1], pB: [0.65, 0.5, 1], sA: [0.22, 0.84, 1], sB: [0.93, 0.36, 0.98], rim: [0.22, 0.84, 1], tint: [0.05, 0.15, 0.35] }, // EP01 awakening: deep navy
-  { sky: '#031512', pA: [0.2, 1, 0.8], pB: [0.6, 1, 0.35], sA: [0.2, 1, 0.75], sB: [0.55, 1, 0.3], rim: [0.3, 1, 0.8], tint: [0.02, 0.26, 0.18] }, // EP02 trail: teal night
-  { sky: '#0e0620', pA: [0.95, 0.4, 0.95], pB: [0.55, 0.35, 1], sA: [1, 0.45, 0.8], sB: [0.6, 0.35, 1], rim: [0.9, 0.45, 1], tint: [0.26, 0.05, 0.3] }, // EP03 transformation: violet nebula
-  { sky: '#030a22', pA: [0.75, 0.92, 1], pB: [0.25, 0.5, 1], sA: [0.9, 0.97, 1], sB: [0.2, 0.8, 1], rim: [0.6, 0.85, 1], tint: [0.04, 0.1, 0.4] }, // EP04 action: electric blue
-  { sky: '#0b0b0f', pA: [1, 0.7, 0.25], pB: [0.3, 0.85, 1], sA: [1, 0.65, 0.2], sB: [0.25, 0.85, 1], rim: [1, 0.7, 0.3], tint: [0.26, 0.14, 0.02] }, // EP05 engineering: blueprint amber
-  { sky: '#150a14', pA: [1, 0.8, 0.35], pB: [1, 0.45, 0.6], sA: [1, 0.78, 0.35], sB: [1, 0.4, 0.6], rim: [1, 0.6, 0.45], tint: [0.3, 0.1, 0.12] }, // EP06 confidence: dawn
-  { sky: '#0a0f22', pA: [1, 0.95, 0.85], pB: [0.4, 0.9, 1], sA: [1, 0.85, 0.45], sB: [0.3, 0.85, 1], rim: [0.9, 0.9, 1], tint: [0.25, 0.18, 0.1] }, // EP07 next chapter: sunrise
-];
-const v3 = (a: number[]) => new Vector3(a[0], a[1], a[2]);
+const v3 = (a: readonly number[]) => new Vector3(a[0], a[1], a[2]);
 
 export interface WorldHandle {
   dispose: () => void;
@@ -159,7 +149,8 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5));
-  const env0 = envs[Math.min(envs.length - 1, Math.max(0, startEpisode))];
+  const startAt = Math.min(episodes.length - 1, Math.max(0, startEpisode));
+  const env0: Episode = episodes[startAt];
   const sky = new Color(env0.sky);
   const skyTarget = sky.clone();
   renderer.setClearColor(sky, 1);
@@ -196,7 +187,7 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uMouse: { value: new Vector3(0, 0, 100) }, uPx: { value: renderer.getPixelRatio() }, uColA: { value: v3(env0.pA) }, uColB: { value: v3(env0.pB) } },
+    uniforms: { uTime: { value: 0 }, uMouse: { value: new Vector3(0, 0, 100) }, uPx: { value: renderer.getPixelRatio() }, uColA: { value: v3(env0.particles[0]) }, uColB: { value: v3(env0.particles[1]) } },
     vertexShader: /* glsl */ `
       attribute float rnd; uniform float uTime; uniform vec3 uMouse; uniform float uPx; varying float vA; varying float vR;
       void main(){
@@ -243,7 +234,7 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     transparent: true,
     depthWrite: false,
     blending: AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uPull: { value: new Vector3() }, uPx: { value: renderer.getPixelRatio() }, uOn: { value: 1 }, uForm: { value: 0 }, uColA: { value: v3(env0.sA) }, uColB: { value: v3(env0.sB) } },
+    uniforms: { uTime: { value: 0 }, uPull: { value: new Vector3() }, uPx: { value: renderer.getPixelRatio() }, uOn: { value: 1 }, uForm: { value: 0 }, uColA: { value: v3(env0.shell[0]) }, uColB: { value: v3(env0.shell[1]) } },
     vertexShader: /* glsl */ `
       attribute vec2 aLine; uniform float uTime; uniform vec3 uPull; uniform float uPx; uniform float uForm; varying float vT; varying float vA;
       void main(){
@@ -278,7 +269,7 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   const postMat = new ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: postFrag,
-    uniforms: { tScene: { value: rt.texture }, uTrail: { value: trail }, uAspect: { value: 1 }, uTime: { value: 0 }, uShift: { value: 0 }, uTint: { value: v3(env0.tint) }, uFlash: { value: 0 } },
+    uniforms: { tScene: { value: rt.texture }, uTrail: { value: trail }, uAspect: { value: 1 }, uTime: { value: 0 }, uShift: { value: 0 }, uTint: { value: v3(env0.haze) }, uAtmo: { value: env0.atmosphere }, uFlash: { value: 0 } },
   });
   const postScene = new Scene();
   const quad = new Mesh(new PlaneGeometry(2, 2), postMat);
@@ -286,32 +277,11 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   postScene.add(quad);
   const postCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  // Scroll-locked camera path; one station per section
-  const path = new CatmullRomCurve3([
-    new Vector3(0, 0.2, 7.5),
-    new Vector3(-3.2, 1.2, 5.2),
-    new Vector3(0, 3.8, 4.2),
-    new Vector3(3.6, 0.4, 4.6),
-    new Vector3(1.2, -2.2, 5.4),
-    new Vector3(-2.4, 0.6, 6.4),
-    new Vector3(0, 0.2, 8.5),
-  ]);
-  // where the core sits on screen per station (keeps it beside the copy, not under it)
-  const corePos = [new Vector3(2.9, -0.3, -1.5), new Vector3(-2.2, 0, 0), new Vector3(0, -0.4, 0), new Vector3(3.2, 0.6, -2.5), new Vector3(-3.4, 0.4, -2.5), new Vector3(4.2, 0.8, -3.5), new Vector3(5.2, 1.4, -5)];
-  const dimAt = [1, 0.9, 0.85, 0.26, 0.26, 0.24, 0];
-  // Phones get their own choreography: a tighter, more vertical path, with the core kept in
-  // the top band of the screen and swapping sides per episode so it never sits under the copy.
-  const phonePath = new CatmullRomCurve3([
-    new Vector3(0, 0.4, 8.5),
-    new Vector3(-1.4, 1.6, 7.4),
-    new Vector3(0, 3.2, 6.6),
-    new Vector3(1.6, 0.8, 7.0),
-    new Vector3(0.6, -1.4, 7.6),
-    new Vector3(-1.2, 0.8, 8.0),
-    new Vector3(0, 0.6, 9.4),
-  ]);
-  const phonePos = [new Vector3(1.7, 2.1, -1.5), new Vector3(-1.6, 2.3, -1.5), new Vector3(0, 2.7, -1.2), new Vector3(1.6, 2.2, -2), new Vector3(-1.6, 2.0, -2), new Vector3(1.4, 2.4, -2.5), new Vector3(0, 2.3, -2)];
-  const shapesAt = [0, 2, 1, 3, 4, 2, 0];
+  // Camera paths through the episode stations (from the episode config). Phones get their own,
+  // tighter and more vertical, with the core kept in the top band of the screen.
+  const path = new CatmullRomCurve3(episodes.map((e) => v3(e.desktop.camera)));
+  const phonePath = new CatmullRomCurve3(episodes.map((e) => v3(e.mobile.camera)));
+  const last = episodes.length - 1;
 
   // Input
   const mouse = new Vector2(0.5, 0.5);
@@ -333,20 +303,23 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   };
   window.addEventListener('pointermove', onMove, { passive: true });
 
-  // Episode environments: lerp every colour toward the current episode; a cut fires a flash.
-  let env = env0;
+  // Episode controller input. Everything eases toward the target episode every frame, so a new
+  // event simply retargets: no timelines to overlap and no stale transitions to cancel.
+  let env: Episode = env0;
+  let target = startAt; // active episode index
+  let epPos = startAt; // eased position along the stations (fractional while travelling)
   let flash = 0;
   const onEp = (e: Event) => {
-    const i = (e as CustomEvent<{ index: number }>).detail?.index ?? 0;
-    const next = envs[Math.min(envs.length - 1, Math.max(0, i))];
-    if (next === env) return;
-    env = next;
+    const i = (e as CustomEvent<{ index?: number }>).detail?.index;
+    if (typeof i !== 'number' || !episodes[i] || i === target) return;
+    target = i;
+    env = episodes[i];
     skyTarget.set(env.sky);
     flash = 1;
   };
   window.addEventListener(EPISODE_EVENT, onEp);
   const tgt = new Vector3();
-  const lerpTo = (u: { value: Vector3 }, a: number[], k: number) => u.value.lerp(tgt.set(a[0], a[1], a[2]), k);
+  const lerpTo = (u: { value: Vector3 }, a: readonly number[], k: number) => u.value.lerp(tgt.set(a[0], a[1], a[2]), k);
 
   const resize = () => {
     const w = window.innerWidth;
@@ -382,29 +355,29 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     const vel = Math.abs(s - lastS) / Math.max(dt, 1e-3);
     lastS = s;
 
-    // camera along path (phones use their own)
-    (camera.aspect < 0.8 ? phonePath : path).getPointAt(sm, tmp);
+    // travel toward the active episode's station; the camera passes through the stations between
+    epPos += (target - epPos) * Math.min(1, dt * 1.8);
+    if (Math.abs(target - epPos) < 1e-3) epPos = target;
+    const phone = camera.aspect < 0.8;
+    const st = stationAt(epPos, phone);
+    (phone ? phonePath : path).getPointAt(epPos / last, tmp);
     camera.position.lerp(tmp.add(new Vector3((mouse.x - 0.5) * 0.6, (mouse.y - 0.5) * 0.4, 0)), Math.min(1, dt * 5));
 
     // core station blend
-    const seg = sm * (corePos.length - 1);
-    const i0 = Math.floor(seg);
-    const i1 = Math.min(corePos.length - 1, i0 + 1);
-    const f = seg - i0;
     const aspect = camera.aspect;
-    look.copy(corePos[i0]).lerp(corePos[i1], f);
-    if (aspect < 0.8) look.copy(phonePos[i0]).lerp(phonePos[i1], f); // phones: top band, out from under the copy
+    look.set(st.core[0], st.core[1], st.core[2]);
     core.position.lerp(look, Math.min(1, dt * 3));
     camera.lookAt(core.position.x * 0.5, core.position.y * 0.5, 0);
-    coreMat.uniforms.uA.value = shapesAt[i0];
-    coreMat.uniforms.uB.value = shapesAt[i1];
-    coreMat.uniforms.uMix.value = f;
+    // morph between the two neighbouring episodes' shapes as the camera travels
+    coreMat.uniforms.uA.value = st.shapeA;
+    coreMat.uniforms.uB.value = st.shapeB;
+    coreMat.uniforms.uMix.value = st.f;
     coreMat.uniforms.uTime.value = t;
     coreMat.uniforms.uWobble.value += (Math.min(0.35, vel * 0.8) - coreMat.uniforms.uWobble.value) * Math.min(1, dt * 4);
     core.rotation.y = t * 0.15 + sm * 6;
     core.rotation.x = sm * 3 + (mouse.y - 0.5) * 0.4;
     const sc = aspect < 0.8 ? 0.6 : 1.15;
-    const dim = dimAt[i0] + (dimAt[i1] - dimAt[i0]) * f;
+    const dim = st.dim;
     coreMat.uniforms.uDim.value += ((aspect < 0.8 ? dim * 0.6 : dim) - coreMat.uniforms.uDim.value) * Math.min(1, dt * 3);
     core.scale.setScalar(sc * Math.max(0.001, Math.min(1, coreMat.uniforms.uDim.value / 0.35)));
 
@@ -438,11 +411,12 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     renderer.setClearColor(sky, 1);
     coreMat.uniforms.uBg.value.set(sky.r, sky.g, sky.b);
     lerpTo(coreMat.uniforms.uRim, env.rim, ke);
-    lerpTo(pMat.uniforms.uColA, env.pA, ke);
-    lerpTo(pMat.uniforms.uColB, env.pB, ke);
-    lerpTo(fMat.uniforms.uColA, env.sA, ke);
-    lerpTo(fMat.uniforms.uColB, env.sB, ke);
-    lerpTo(postMat.uniforms.uTint, env.tint, ke);
+    lerpTo(pMat.uniforms.uColA, env.particles[0], ke);
+    lerpTo(pMat.uniforms.uColB, env.particles[1], ke);
+    lerpTo(fMat.uniforms.uColA, env.shell[0], ke);
+    lerpTo(fMat.uniforms.uColB, env.shell[1], ke);
+    lerpTo(postMat.uniforms.uTint, env.haze, ke);
+    postMat.uniforms.uAtmo.value += (env.atmosphere - postMat.uniforms.uAtmo.value) * ke;
     flash *= Math.pow(0.02, dt);
     postMat.uniforms.uFlash.value = flash;
 

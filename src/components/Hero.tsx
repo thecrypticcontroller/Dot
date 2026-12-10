@@ -1,6 +1,7 @@
 import { mailto, pilotEmail, site } from '../config';
 import { ArrowIcon, CheckIcon, MailIcon } from './Icons';
 import { Hero3D } from './Hero3D';
+import { epNo, episodes } from '../episodes';
 
 const commitments = [
   'Every research claim linked to a source and a check date',
@@ -47,7 +48,7 @@ export function Hero() {
         <div className="hero-stage relative order-first -mx-5 h-[54svh] min-h-[380px] sm:mx-0 lg:order-none lg:-mr-[6vw] lg:h-[calc(100svh-4rem)]">
           <Hero3D sectionId="top" />
           <div aria-hidden="true" className="hud pointer-events-none absolute inset-0">
-            <div className="hud-tag"><b>EP01</b> THE AWAKENING</div>
+            <div className="hud-tag"><b>{epNo(0)}</b> {episodes[0].title.toUpperCase()}</div>
             <ul className="hud-stats">
               <li><span>Account research</span></li>
               <li><span>Knowledge maps</span></li>

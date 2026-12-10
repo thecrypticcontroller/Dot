@@ -1,4 +1,5 @@
 import { Section } from './Section';
+import { eyebrow } from '../episodes';
 
 const steps = [
   { name: 'Understand', text: 'We learn the workflow as it runs today: inputs, people, tools and where time is lost.' },
@@ -12,7 +13,7 @@ export function Process() {
   return (
     <Section
       id="how-we-work"
-      eyebrow="EP06 · Built with confidence · How we work"
+      eyebrow={eyebrow('how-we-work', 'How we work')}
       title="Understand → Scope → Demonstrate → Validate → Deliver"
       intro="A simple sequence that keeps both sides honest about what is being built and how it will be checked."
     >

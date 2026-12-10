@@ -3,6 +3,7 @@ import { Section } from './Section';
 import { ArrowIcon, CheckIcon, DocIcon, FlowIcon, SearchIcon } from './Icons';
 import { useTilt } from '../useTilt';
 import { mailto } from '../config';
+import { eyebrow } from '../episodes';
 
 interface Offer {
   icon: ReactNode;
@@ -146,7 +147,7 @@ export function Services() {
   return (
     <Section
       id="services"
-      eyebrow="EP04 · Intelligence in action · Offers"
+      eyebrow={eyebrow('services', 'Offers')}
       title="Four ways to start. Finished work, not software."
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >

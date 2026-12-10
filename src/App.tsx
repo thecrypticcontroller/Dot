@@ -16,7 +16,7 @@ import { Flythrough } from './components/Flythrough';
 import { Sparks } from './components/Sparks';
 import { ChapterNav } from './components/ChapterNav';
 import { SoundToggle } from './components/SoundToggle';
-import { EpisodeCard } from './components/EpisodeCard';
+import { EpisodeTitleCard } from './components/EpisodeTitleCard';
 import { useEffect } from 'react';
 
 export default function App() {
@@ -42,7 +42,7 @@ export default function App() {
       <Header />
       <ChapterNav />
       <SoundToggle />
-      <EpisodeCard />
+      <EpisodeTitleCard />
       <main id="main">
         <Hero />
         <Flythrough />

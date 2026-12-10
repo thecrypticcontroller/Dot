@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { site } from '../config';
 import { markIntroDone } from '../introGate';
+import { epNo, episodes } from '../episodes';
 
-const KEY = 'tcc-intro-seen';
-/** Opening length: black → particle → core assembles → energy wave → TCC title → camera enters. */
+export const INTRO_KEY = 'tcc-intro-seen';
+const KEY = INTRO_KEY;
+/** Opening: black → particle → core assembles → energy wave → TCC title → camera enters (3400 ms) … */
 export const INTRO_MS = 3400;
+/** … then a 450 ms fade with the site already usable underneath: 3850 ms in total. */
+export const INTRO_FADE_MS = 450;
 
-function shouldPlay(): boolean {
-  if (import.meta.env.MODE === 'test' || typeof window === 'undefined' || !window.matchMedia) return false;
+function shouldPlay(enabled: boolean): boolean {
+  if (!enabled || typeof window === 'undefined' || !window.matchMedia) return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {
     return sessionStorage.getItem(KEY) !== '1';
@@ -73,17 +77,20 @@ function runParticles(cv: HTMLCanvasElement): () => void {
         ctx.fillRect(px - s / 2, py - s / 2, s, s);
       }
     }
-    if (t < 3500) raf = requestAnimationFrame(draw);
+    if (t < INTRO_MS + 100) raf = requestAnimationFrame(draw);
   };
   raf = requestAnimationFrame(draw);
-  return () => cancelAnimationFrame(raf);
+  return () => {
+    cancelAnimationFrame(raf);
+    cv.width = cv.height = 0; // free the backing store; the element unmounts with the intro
+  };
 }
 
 /**
  * Cinematic opening (~3.4 s), once per visit. Never locks scrolling; the Skip button, any key,
  * click, wheel, scroll or touch ends it at once. No audio here: sound only after the visitor opts in.
  */
-export function AnimeIntro() {
+export function AnimeIntro({ enabled = import.meta.env.MODE !== 'test' }: { enabled?: boolean } = {}) {
   const [phase, setPhase] = useState<'off' | 'play' | 'out'>('off');
   const cvRef = useRef<HTMLCanvasElement>(null);
 
@@ -97,9 +104,9 @@ export function AnimeIntro() {
   }, []);
 
   useEffect(() => {
-    if (shouldPlay()) setPhase('play');
+    if (shouldPlay(enabled)) setPhase('play');
     else markIntroDone();
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     if (phase !== 'play' || !cvRef.current) return;
@@ -125,7 +132,7 @@ export function AnimeIntro() {
     }
     if (phase === 'out') {
       markIntroDone();
-      const t = setTimeout(() => setPhase('off'), 450);
+      const t = setTimeout(() => setPhase('off'), INTRO_FADE_MS);
       return () => clearTimeout(t);
     }
   }, [phase, end]);
@@ -141,7 +148,7 @@ export function AnimeIntro() {
         <div className="ai-flash" aria-hidden="true" />
         <img className="ai-face" src={`${B}story/head2.webp`} alt="" />
         <div className="ai-card">
-          <span className="ai-ep">EP01 · THE AWAKENING</span>
+          <span className="ai-ep">{`${epNo(0)} · ${episodes[0].title.toUpperCase()}`}</span>
           <p className="ai-title" aria-label={site.name}>
             {title.split(' ').map((word, w, words) => {
               const offset = words.slice(0, w).join(' ').length + (w ? 1 : 0);
