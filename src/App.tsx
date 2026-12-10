@@ -12,6 +12,8 @@ import { Story } from './components/Story';
 import { World } from './components/World';
 import { Marquee } from './components/Marquee';
 import { Faq } from './components/Faq';
+import { Flythrough } from './components/Flythrough';
+import { Sparks } from './components/Sparks';
 import { useEffect } from 'react';
 
 export default function App() {
@@ -33,9 +35,11 @@ export default function App() {
       <World />
       <div aria-hidden="true" className="cursor"><i /></div>
       <div aria-hidden="true" className="grade" />
+      <Sparks />
       <Header />
       <main id="main">
         <Hero />
+        <Flythrough />
         <Marquee />
         <Story />
         <Services />

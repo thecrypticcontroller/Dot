@@ -112,6 +112,13 @@ describe('3D site additions', () => {
     expect(within(offers.getByRole('table')).getAllByRole('row')).toHaveLength(5);
   });
 
+  it('lists every flythrough line when the scroll sequence is not running', () => {
+    const fly = document.getElementById('flythrough')!;
+    expect(fly.querySelectorAll('.fly-beat')).toHaveLength(4);
+    expect(fly).toHaveTextContent('Five briefs. Every fact sourced and dated.');
+    expect(fly).toHaveTextContent('illustration, not client data');
+  });
+
   it('answers buyer questions in an FAQ', () => {
     const faq = document.getElementById('faq')!;
     expect(faq.querySelectorAll('details')).toHaveLength(8);

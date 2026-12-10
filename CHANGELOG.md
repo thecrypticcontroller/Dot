@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 - 2026-12-10
+- Scroll-scrubbed cinematic flythrough after the hero: 120 pre-rendered frames (90 portrait on phones) of our own 3D signal city, sources beaming into the core, core opening into five brief cards. Four masked text beats and a progress bar.
+- Cursor sparks and click fireworks (fine pointers only, off for reduced motion).
+
 ## 1.7.0 - 2026-12-10
 - Kota-style particle logo in Contact: morphs TCC word, logo mark and dot; scatters from the cursor; click to morph.
 - Hyperflow-style clarity: "Find your mission" picker, "Start here" pilot, compare-at-a-glance table, 8-question FAQ (nav link added).
