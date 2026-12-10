@@ -81,18 +81,16 @@ describe('App', () => {
 describe('3D site additions', () => {
   beforeEach(() => render(<App />));
 
-  it('lists the four offers with their introductory prices', () => {
+  it('shows only the approved pilot price by default and keeps proposed prices out', () => {
     const offers = within(document.getElementById('services')!);
-    const expected: [string, string][] = [
-      ['Account Research Pilot', '£300'],
-      ['Company Brain Sprint', '£750'],
-      ['Regulatory Change Watch', '£400'],
-      ['API Change Watch', '£150'],
-    ];
-    for (const [title, price] of expected) {
+    expect(offers.getByRole('article', { name: 'Account Research Pilot' })).toHaveTextContent('£300');
+    for (const title of ['Company Brain Sprint', 'Regulatory Change Watch', 'API Change Watch']) {
       const card = offers.getByRole('article', { name: title });
-      expect(card).toHaveTextContent(price);
+      expect(card).toHaveTextContent('Quoted after scoping');
+      expect(card.textContent).not.toMatch(/£\d/);
     }
+    expect(within(offers.getByRole('table')).queryByText(/£(750|400|150)/)).toBeNull();
+    expect(offers.queryByText(/proposed/i)).toBeNull();
     expect(offers.getByText('Research, not legal advice.')).toBeInTheDocument();
   });
 
@@ -107,7 +105,7 @@ describe('3D site additions', () => {
   it('suggests an offer from the mission finder and compares all four', () => {
     const offers = within(document.getElementById('services')!);
     fireEvent.click(offers.getByRole('button', { name: 'Rules keep changing on us' }));
-    expect(offers.getByText(/Best fit:/)).toHaveTextContent('Regulatory Change Watch, £400 per month');
+    expect(offers.getByText(/Best fit:/)).toHaveTextContent('Regulatory Change Watch, quoted after scoping');
     expect(offers.getByRole('article', { name: 'Regulatory Change Watch' })).toHaveClass('offer-picked');
     expect(within(offers.getByRole('table')).getAllByRole('row')).toHaveLength(5);
   });
@@ -136,6 +134,24 @@ describe('3D site additions', () => {
     const hero = document.querySelector('[data-hero-3d]')!;
     expect(hero.getAttribute('data-hero-3d')).toBe('fallback');
     expect(hero.querySelector('img')).toHaveAttribute('src', '/hero/mascot-static.webp');
+  });
+});
+
+describe('pricing review build', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_SHOW_PROPOSED_PRICES', 'true');
+    render(<App />);
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('shows proposed prices, each labelled as pending approval', () => {
+    const offers = within(document.getElementById('services')!);
+    for (const [title, price] of [['Company Brain Sprint', '£750'], ['Regulatory Change Watch', '£400'], ['API Change Watch', '£150']]) {
+      const card = offers.getByRole('article', { name: title });
+      expect(card).toHaveTextContent(price);
+      expect(card).toHaveTextContent('Proposed · pending approval');
+    }
+    expect(offers.getByRole('article', { name: 'Account Research Pilot' })).not.toHaveTextContent(/proposed/i);
   });
 });
 

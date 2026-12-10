@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 - 2026-12-10 (review fixes)
+- Intro: removed the 2.6 s loading screen; brand title now 1.5 s + 0.45 s fade, skip button from the first frame, never locks scrolling, any key/click/scroll/touch skips it. WebGL scenes start after the intro so shader compiles cannot stall it.
+- Sound: pending suspend timer is cancelled when sound is re-enabled; unmount clears the timer and closes the context; UI stays off if Web Audio is missing. 5 new tests incl. rapid on/off/on.
+- Flythrough: frames kept as compressed bytes; only a small window of decoded ImageBitmaps (desktop 23, mobile 11) instead of up to ~440 MB decoded; requestAnimationFrame only runs while the section is near and still catching up to scroll.
+- No-WebGL: real context probe shared by hero and world; no console errors when WebGL is disabled.
+- Wording: "P1", "Press start", "Mission" removed; percentage skill bars removed; "Explore services", "Request this service", "Find the right service".
+- Pricing: only approved prices ship. Unapproved prices are compiled out of production builds; review builds (VITE_SHOW_PROPOSED_PRICES=true) show them labelled "Proposed · pending approval".
+
 ## 1.9.0 - 2026-12-10
 - From the ChatGPT plan: seven named chapters (eyebrows + fixed chapter index), particle "intelligence core" shell that assembles on load and leans toward the cursor, adaptive quality (drops pixel ratio, then halves the shell when frames run slow), opt-in synthesised ambient sound with a visible toggle (off by default, never autoplays).
 

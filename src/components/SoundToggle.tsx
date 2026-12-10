@@ -4,8 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 export function SoundToggle() {
   const [on, setOn] = useState(false);
   const audio = useRef<{ ctx: AudioContext; master: GainNode } | null>(null);
+  const suspendTimer = useRef<number | undefined>(undefined);
+  const clearSuspend = () => {
+    window.clearTimeout(suspendTimer.current);
+    suspendTimer.current = undefined;
+  };
 
   const start = () => {
+    if (typeof window === 'undefined') return false;
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return false;
     if (!audio.current) {
@@ -35,6 +41,7 @@ export function SoundToggle() {
       lp.connect(master).connect(ctx.destination);
       audio.current = { ctx, master };
     }
+    clearSuspend(); // a pending suspend from a quick off/on must not silence the new session
     const { ctx, master } = audio.current;
     void ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
@@ -46,7 +53,11 @@ export function SoundToggle() {
     if (!a) return;
     a.master.gain.cancelScheduledValues(a.ctx.currentTime);
     a.master.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.4);
-    window.setTimeout(() => void a.ctx.suspend(), 500);
+    clearSuspend();
+    suspendTimer.current = window.setTimeout(() => {
+      suspendTimer.current = undefined;
+      void a.ctx.suspend();
+    }, 500);
   };
 
   // Soft blip on clicks while sound is on.
@@ -70,11 +81,26 @@ export function SoundToggle() {
     addEventListener('pointerdown', blip);
     return () => removeEventListener('pointerdown', blip);
   }, [on]);
-  useEffect(() => () => void audio.current?.ctx.close(), []);
+  useEffect(
+    () => () => {
+      clearSuspend();
+      void audio.current?.ctx.close();
+      audio.current = null;
+    },
+    [],
+  );
 
   const toggle = () => {
     if (on) { stop(); setOn(false); }
-    else if (start()) setOn(true);
+    else {
+      let ok = false;
+      try {
+        ok = start();
+      } catch {
+        ok = false; // audio unavailable: stay off, UI stays truthful
+      }
+      if (ok) setOn(true);
+    }
   };
   return (
     <button type="button" className="sound-toggle" aria-pressed={on} onClick={toggle}>

@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { hasWebGL } from '../webgl';
+import { afterIntro } from '../introGate';
 
-function hasWebGL(): boolean {
-  if (typeof WebGLRenderingContext === 'undefined') return false;
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
 
 /** The TCC mascot in 3D. Falls back to the still artwork without WebGL; renders one still frame for reduced motion. */
 export function Hero3D({ sectionId }: { sectionId: string }) {
@@ -30,18 +23,21 @@ export function Hero3D({ sectionId }: { sectionId: string }) {
     };
     let dispose: (() => void) | undefined;
     let cancelled = false;
-    import('../three/heroScene')
-      .then(({ mountHero }) => mountHero(canvas, { reducedMotion, getScroll }))
-      .then((d) => {
-        if (cancelled) d();
-        else {
-          dispose = d;
-          setState('ready');
-        }
-      })
-      .catch(() => !cancelled && setState('fallback'));
+    const stopWait = afterIntro(() => {
+      import('../three/heroScene')
+        .then(({ mountHero }) => mountHero(canvas, { reducedMotion, getScroll }))
+        .then((d) => {
+          if (cancelled) d();
+          else {
+            dispose = d;
+            setState('ready');
+          }
+        })
+        .catch(() => !cancelled && setState('fallback'));
+    });
     return () => {
       cancelled = true;
+      stopWait();
       dispose?.();
     };
   }, [sectionId]);

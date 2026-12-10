@@ -16,9 +16,12 @@ interface Offer {
   for: string;
   outcome: string;
   need: string;
+  /** Price approved by the studio owner for publication. Unapproved prices never ship in production. */
+  approved: boolean;
   note?: string;
 }
 
+// Unapproved prices are getters so production builds (flag unset) contain no proposed figures at all.
 const offers: Offer[] = [
   {
     icon: <SearchIcon />,
@@ -32,19 +35,23 @@ const offers: Offer[] = [
     for: 'Agencies and B2B teams preparing pitches or outreach',
     outcome: 'Five pitch-ready account briefs.',
     need: 'I need better prospects to pitch',
+    approved: true,
   },
   {
     icon: <FlowIcon />,
     tag: 'Sprint',
     title: 'Company Brain Sprint',
     time: '1 week',
-    price: '£750',
+    get price() {
+      return import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true' ? '£750' : '';
+    },
     cadence: 'one week',
     summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your AI tools can actually use.',
     includes: ['Structured knowledge map of how you work', 'Skills file for Claude or your agent tool', 'Three working automation prompts'],
     for: '5 to 30 person agencies and service firms',
     outcome: 'Your know-how, usable by AI.',
     need: "Our team's know-how is scattered",
+    approved: false,
     note: 'Runs on your own AI subscription. NDA on request; we keep no copies of your data.',
   },
   {
@@ -52,13 +59,16 @@ const offers: Offer[] = [
     tag: 'Monthly',
     title: 'Regulatory Change Watch',
     time: 'Weekly',
-    price: '£400',
+    get price() {
+      return import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true' ? '£400' : '';
+    },
     cadence: 'per month',
     summary: 'A weekly digest for one jurisdiction and one topic, every item linked to the primary source.',
     includes: ['Weekly change digest', 'Questions to raise with your counsel', 'Archive of every item and source'],
     for: 'Compliance leads at fintech and SaaS firms, and compliance consultancies',
     outcome: 'No missed rule changes.',
     need: 'Rules keep changing on us',
+    approved: false,
     note: 'Research, not legal advice.',
   },
   {
@@ -66,15 +76,23 @@ const offers: Offer[] = [
     tag: 'Monthly',
     title: 'API Change Watch',
     time: 'Weekly',
-    price: '£150',
+    get price() {
+      return import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true' ? '£150' : '';
+    },
     cadence: 'per month',
     summary: 'We track the changelogs and status pages of the 10 to 15 APIs your product depends on.',
     includes: ['Weekly breaking-change and deprecation report', 'Affected-endpoint notes', 'Early warning on sunset dates'],
     for: 'Dev shops and product teams with many integrations',
     outcome: 'No surprise API breakages.',
     need: 'Third-party APIs keep breaking',
+    approved: false,
   },
 ];
+
+/** Proposed prices show only in review builds (VITE_SHOW_PROPOSED_PRICES=true), always labelled. */
+const showProposed = () => import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true';
+const priceVisible = (o: Offer) => o.approved || showProposed();
+const priceText = (o: Offer) => (priceVisible(o) ? `${o.price} ${o.cadence}` : 'quoted after scoping');
 
 function OfferCard({ o, n, picked }: { o: Offer; n: number; picked: boolean }) {
   const ref = useTilt<HTMLElement>(7);
@@ -89,12 +107,17 @@ function OfferCard({ o, n, picked }: { o: Offer; n: number; picked: boolean }) {
             {o.tag}
           </span>
         </div>
-        <p className="mission-no mt-5">Mission {String(n).padStart(2, '0')}</p>
+        <p className="mission-no mt-5">Service {String(n).padStart(2, '0')}</p>
         <h3 className="mt-1 text-xl sm:text-2xl">{o.title}</h3>
-        <p className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-semibold text-white" data-count={o.price.replace(/\D/g, '')} data-prefix="£">{o.price}</span>
-          <span className="text-sm text-slate-400">{o.cadence}</span>
-        </p>
+        {priceVisible(o) ? (
+          <p className="mt-2 flex flex-wrap items-baseline gap-2">
+            <span className="text-3xl font-semibold text-white" data-count={o.price.replace(/\D/g, '')} data-prefix="£">{o.price}</span>
+            <span className="text-sm text-slate-400">{o.cadence}</span>
+            {!o.approved && <span className="price-proposed">Proposed · pending approval</span>}
+          </p>
+        ) : (
+          <p className="mt-2 text-lg font-semibold text-white">Quoted after scoping</p>
+        )}
         <p className="offer-outcome mt-3">{o.outcome}</p>
         <p className="mt-2 text-sm leading-relaxed text-slate-400">{o.summary}</p>
         <ul className="mt-5 space-y-2 text-sm text-slate-300">
@@ -110,7 +133,7 @@ function OfferCard({ o, n, picked }: { o: Offer; n: number; picked: boolean }) {
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <span className="mission-chip">⏱ {o.time}</span>
           <a href={mailto(`Offer: ${o.title}`, `Hello,\n\nWe are interested in the ${o.title}.\n\nCompany:\nWhat we need:\n\nThanks,`)} className="mission-go">
-            Start mission ▸
+            Request this service ▸
           </a>
         </div>
       </div>
@@ -128,9 +151,9 @@ export function Services() {
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >
       <div className="finder card">
-        <p className="label-sm">Find your mission</p>
+        <p className="label-sm">Find the right service</p>
         <p className="mt-1 text-sm text-slate-400">What is slowing you down?</p>
-        <div className="finder-opts" role="group" aria-label="Find your mission">
+        <div className="finder-opts" role="group" aria-label="Find the right service">
           {offers.map((o, i) => (
             <button key={o.need} type="button" aria-pressed={pick === i} className="finder-opt" onClick={() => setPick(i)}>
               {o.need}
@@ -140,8 +163,8 @@ export function Services() {
         <p aria-live="polite" className="finder-out">
           {pick !== null && (
             <>
-              Best fit: <strong>{offers[pick].title}</strong>, {offers[pick].price} {offers[pick].cadence}. {offers[pick].outcome}{' '}
-              <a href={mailto(`Offer: ${offers[pick].title}`, `Hello,\n\nWe are interested in the ${offers[pick].title}.\n\nCompany:\nWhat we need:\n\nThanks,`)}>Start this mission ▸</a>
+              Best fit: <strong>{offers[pick].title}</strong>, {priceText(offers[pick])}. {offers[pick].outcome}{' '}
+              <a href={mailto(`Offer: ${offers[pick].title}`, `Hello,\n\nWe are interested in the ${offers[pick].title}.\n\nCompany:\nWhat we need:\n\nThanks,`)}>Request this service ▸</a>
             </>
           )}
         </p>
@@ -163,7 +186,7 @@ export function Services() {
             {offers.map((o) => (
               <tr key={o.title}>
                 <th scope="row">{o.title}</th>
-                <td>{o.price} <span>{o.cadence}</span></td>
+                <td>{priceVisible(o) ? <>{o.price} <span>{o.cadence}{o.approved ? '' : ' · proposed'}</span></> : 'Quoted after scoping'}</td>
                 <td>{o.time}</td>
                 <td>{o.outcome}</td>
               </tr>
@@ -173,7 +196,10 @@ export function Services() {
       </div>
       <div className="mt-6 flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          Introductory prices in GBP, set against public market rates checked December 2026. Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
+          {showProposed()
+            ? 'Review build: prices marked proposed are under review and are not offered yet. Pilot price in GBP.'
+            : 'Pilot price in GBP. Other services are quoted after a short scoping exchange.'}{' '}
+          Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
         </p>
         <a href="#sample-work" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-accent-soft hover:text-white">
           See the research sample <ArrowIcon />

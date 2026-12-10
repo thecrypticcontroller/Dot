@@ -23,76 +23,133 @@ export function Flythrough() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const el = wrap.current, cv = canvas.current;
     const ctx = cv?.getContext('2d');
-    if (!el || !cv || !ctx) return;
+    if (!el || !cv || !ctx || typeof createImageBitmap === 'undefined') return;
     setLive(true);
     const set = window.innerWidth / window.innerHeight < 0.8 ? SETS.port : SETS.land;
-    const imgs: HTMLImageElement[] = new Array(set.n);
-    let shown = -1, cur = 0, raf = 0, alive = true, near = false;
+    const small = window.innerWidth < 900;
+    // Memory: a decoded 1280x720 frame is ~3.7 MB, so all 120 would be ~440 MB.
+    // Keep every frame only as compressed bytes (~50 KB each) and hold a small window of decoded bitmaps.
+    const AHEAD = small ? 4 : 6, BEHIND = small ? 2 : 3;
+    // The cache must hold more than the decode window, or eviction and re-decoding would loop forever.
+    const CACHE = AHEAD + BEHIND + (small ? 5 : 14);
+    const bytes: (Blob | undefined)[] = new Array(set.n);
+    const fetching = new Set<number>();
+    const bitmaps = new Map<number, ImageBitmap>(); // insertion order = LRU order
+    const decoding = new Set<number>();
+    let cur = 0, shown = -1, raf = 0, alive = true, active = false, target = 0;
+    const abort = new AbortController();
 
-    const load = (i: number) => {
-      if (imgs[i]) return;
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = frameUrl(set.dir, i);
-      im.onload = () => { if (Math.round(cur) === i) shown = -1; };
-      imgs[i] = im;
+    const fetchFrame = (i: number) => {
+      if (bytes[i] || fetching.has(i)) return Promise.resolve();
+      fetching.add(i);
+      return fetch(frameUrl(set.dir, i), { signal: abort.signal })
+        .then((r) => (r.ok ? r.blob() : undefined))
+        .then((b) => { bytes[i] = b; })
+        .catch(() => {})
+        .finally(() => fetching.delete(i));
     };
-    // First frame now, then the rest in a stride order so any scroll position soon has a near frame.
-    load(0);
+    const decode = (i: number) => {
+      if (i < 0 || i >= set.n || bitmaps.has(i) || decoding.has(i) || !bytes[i]) return;
+      decoding.add(i);
+      const w = Math.min(cv.width, small ? 780 : 1280);
+      createImageBitmap(bytes[i]!, { resizeWidth: w, resizeQuality: 'medium' })
+        .then((bm) => {
+          if (!alive) return bm.close();
+          bitmaps.set(i, bm);
+          while (bitmaps.size > CACHE) {
+            // evict the cached frame farthest from where the viewer is
+            let far = -1, fd = -1;
+            for (const k of bitmaps.keys()) { const d = Math.abs(k - cur); if (d > fd) { fd = d; far = k; } }
+            bitmaps.get(far)?.close();
+            bitmaps.delete(far);
+          }
+          shown = -1;
+          kick();
+        })
+        .catch(() => {})
+        .finally(() => decoding.delete(i));
+    };
+    // Progressive: frame 0 first, then a coarse pass (every 8th) so any position has a near frame, then the rest.
     let queued = false;
-    const loadAll = () => {
+    const loadAll = async () => {
       if (queued) return;
       queued = true;
-      for (const step of [8, 4, 2, 1]) for (let i = 0; i < set.n; i += step) load(i);
+      await fetchFrame(0);
+      decode(0);
+      for (const step of [8, 4, 2, 1]) {
+        const batch: Promise<void>[] = [];
+        for (let i = 0; i < set.n; i += step) batch.push(fetchFrame(i));
+        await Promise.all(batch);
+        if (!alive) return;
+        shown = -1;
+        kick();
+      }
     };
 
     const size = () => {
       const r = cv.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.5);
       cv.width = Math.round(r.width * dpr);
       cv.height = Math.round(r.height * dpr);
       shown = -1;
+      kick();
     };
-    size();
 
     const nearest = (i: number) => {
       for (let d = 0; d < set.n; d++) {
-        for (const j of [i - d, i + d]) {
-          const im = imgs[j];
-          if (j >= 0 && j < set.n && im && im.complete && im.naturalWidth) return im;
-        }
+        for (const j of [i - d, i + d]) { const bm = bitmaps.get(j); if (bm) return bm; }
       }
       return null;
     };
     const draw = (i: number) => {
-      const im = nearest(i);
-      if (!im) return;
-      const s = Math.max(cv.width / im.naturalWidth, cv.height / im.naturalHeight);
-      const w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      const bm = nearest(i);
+      if (!bm) return;
+      const s = Math.max(cv.width / bm.width, cv.height / bm.height);
+      const w = bm.width * s, h = bm.height * s;
+      ctx.drawImage(bm, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
     };
     const progress = () => {
       const r = el.getBoundingClientRect();
       const total = r.height - window.innerHeight;
       return Math.min(1, Math.max(0, -r.top / (total || 1)));
     };
+    // rAF runs only while the section is near the viewport and the frame is still catching up to the scroll.
     const tick = () => {
-      if (!alive) return;
-      raf = requestAnimationFrame(tick);
-      if (!near) return;
+      raf = 0;
+      if (!alive || !active) return;
       const p = progress();
-      cur += (p * (set.n - 1) - cur) * 0.18;
+      target = p * (set.n - 1);
+      cur += (target - cur) * 0.2;
+      if (Math.abs(target - cur) < 0.05) cur = target;
       const i = Math.round(cur);
+      for (let d = -BEHIND; d <= AHEAD; d++) decode(i + (target >= cur ? d : -d)); // decode ahead in the scroll direction
       if (i !== shown) { draw(i); shown = i; }
       const b = beats.findIndex((x) => p >= x.from && p < x.to);
       setBeat((old) => (b >= 0 && b !== old ? b : old));
       el.style.setProperty('--fly', p.toFixed(3));
+      if (cur !== target || shown === -1) raf = requestAnimationFrame(tick);
     };
-    const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) loadAll(); }, { rootMargin: '600px 0px' });
+    function kick() { if (active && !raf) raf = requestAnimationFrame(tick); }
+    const onScroll = () => kick();
+    const io = new IntersectionObserver(([e]) => {
+      active = e.isIntersecting;
+      if (active) { void loadAll(); kick(); }
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { rootMargin: '600px 0px' });
     io.observe(el);
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', size);
-    tick();
-    return () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size); };
+    size();
+    return () => {
+      alive = false;
+      abort.abort();
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', size);
+      for (const bm of bitmaps.values()) bm.close();
+      bitmaps.clear();
+    };
   }, []);
 
   return (
