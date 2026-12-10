@@ -123,7 +123,7 @@ export function Services() {
   return (
     <Section
       id="services"
-      eyebrow="Offers · Mission select"
+      eyebrow="Ch.04 · Intelligence in action · Offers"
       title="Four ways to start. Finished work, not software."
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >

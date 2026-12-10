@@ -195,6 +195,59 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
   const points = new Points(pGeo, pMat);
   scene.add(points);
 
+  // Intelligence core shell: flowing filament particles that wrap the core and lean toward the cursor
+  const LINES = small ? 70 : 150, PER = small ? 70 : 110;
+  const fPos = new Float32Array(LINES * PER * 3);
+  const fAttr = new Float32Array(LINES * PER * 2);
+  for (let l = 0; l < LINES; l++) {
+    const tilt = Math.random() * Math.PI, phase = Math.random() * Math.PI * 2, twist = 0.6 + Math.random() * 1.8;
+    for (let j = 0; j < PER; j++) {
+      const u = j / (PER - 1), k = (l * PER + j);
+      const a = u * Math.PI * 2 + phase, b = Math.sin(u * Math.PI * 2 * twist + phase) * 0.9;
+      const x = Math.cos(a) * Math.cos(b);
+      let y = Math.sin(b), z = Math.sin(a) * Math.cos(b);
+      const ct = Math.cos(tilt), st = Math.sin(tilt);
+      [y, z] = [y * ct - z * st, y * st + z * ct];
+      fPos[k * 3] = x; fPos[k * 3 + 1] = y; fPos[k * 3 + 2] = z;
+      fAttr[k * 2] = u; fAttr[k * 2 + 1] = l / LINES;
+    }
+  }
+  const fGeo = new BufferGeometry();
+  fGeo.setAttribute('position', new BufferAttribute(fPos, 3));
+  fGeo.setAttribute('aLine', new BufferAttribute(fAttr, 2));
+  const fMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPull: { value: new Vector3() }, uPx: { value: renderer.getPixelRatio() }, uOn: { value: 1 }, uForm: { value: 0 } },
+    vertexShader: /* glsl */ `
+      attribute vec2 aLine; uniform float uTime; uniform vec3 uPull; uniform float uPx; uniform float uForm; varying float vT; varying float vA;
+      void main(){
+        vec3 n = normalize(position);
+        float w = sin(uTime*0.7 + aLine.y*40.0 + aLine.x*12.0)*0.06 + sin(uTime*1.3 + n.y*6.0 + aLine.y*9.0)*0.05;
+        float r = 1.55 + w + 0.12*sin(aLine.x*6.2831*3.0 + uTime*0.5);
+        vec3 p = n * r;
+        float lean = max(dot(n, normalize(uPull + 1e-4)), 0.0);
+        p += n * lean * lean * length(uPull) * 0.35;
+        // assemble from scattered dust on load
+        float h = fract(sin(dot(aLine, vec2(12.9898, 78.233))) * 43758.5453);
+        vec3 far = normalize(n + vec3(sin(h*40.0), cos(h*23.0), sin(h*61.0))) * (3.0 + h * 5.0);
+        float f = smoothstep(h * 0.45, h * 0.45 + 0.55, uForm);
+        p = mix(far, p, f);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (2.0 + 2.2 * fract(aLine.y*17.0)) * uPx * (6.0 / -mv.z);
+        vT = aLine.x; vA = 0.5 + 0.5 * pow(0.5 + 0.5*sin(aLine.x*6.2831*2.0 - uTime*1.6 + aLine.y*30.0), 3.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uOn; varying float vT; varying float vA;
+      void main(){ float d = length(gl_PointCoord - 0.5);
+        vec3 c = mix(vec3(0.22,0.84,1.0), vec3(0.93,0.36,0.98), smoothstep(0.2, 0.8, vT));
+        gl_FragColor = vec4(c * 1.3, uOn * vA * smoothstep(0.5, 0.0, d)); }`,
+  });
+  const shell = new Points(fGeo, fMat);
+  core.add(shell);
+
   // Post pass
   const rt = new WebGLRenderTarget(2, 2, { type: HalfFloatType });
   const trail = Array.from({ length: 8 }, () => new Vector4(0.5, 0.5, 0, 0));
@@ -265,6 +318,8 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
   const tmp = new Vector3();
   const look = new Vector3();
   const mWorld = new Vector3();
+  let slowAcc = 0;
+  let quality = 2;
 
   const loop = () => {
     raf = requestAnimationFrame(loop);
@@ -308,6 +363,23 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
     const k = (core.position.z - camera.position.z) / (mWorld.z || -1);
     pMat.uniforms.uMouse.value.copy(camera.position).addScaledVector(mWorld, k);
     pMat.uniforms.uTime.value = t;
+    fMat.uniforms.uTime.value = t;
+    fMat.uniforms.uForm.value = Math.min(1, t / 3.2);
+    // pull toward the cursor, in the core's local space
+    core.worldToLocal(fMat.uniforms.uPull.value.copy(pMat.uniforms.uMouse.value)).clampLength(0, 2.2);
+    fMat.uniforms.uOn.value = Math.min(1, coreMat.uniforms.uDim.value * 1.4);
+    shell.rotation.y = -t * 0.25;
+
+    // adaptive quality: drop resolution, then thin the shell, if frames run slow
+    slowAcc = slowAcc * 0.97 + (dt > 1 / 38 ? 0.03 : 0);
+    if (slowAcc > 0.7 && quality > 0) {
+      quality--;
+      slowAcc = 0;
+      renderer.setPixelRatio(quality === 1 ? 1 : 0.75);
+      fMat.uniforms.uPx.value = pMat.uniforms.uPx.value = renderer.getPixelRatio();
+      if (quality === 0) fGeo.setDrawRange(0, Math.floor((LINES * PER) / 2));
+      resize();
+    }
     points.rotation.y = sm * 2;
 
     for (const tr of trail) tr.z *= Math.pow(0.12, dt);
@@ -329,6 +401,8 @@ export function mountWorld(canvas: HTMLCanvasElement): WorldHandle {
       core.geometry.dispose();
       coreMat.dispose();
       pGeo.dispose();
+      fGeo.dispose();
+      fMat.dispose();
       pMat.dispose();
       postMat.dispose();
       quad.geometry.dispose();

@@ -54,7 +54,7 @@ export function SampleWork() {
   return (
     <Section
       id="sample-work"
-      eyebrow="Sample Work"
+      eyebrow="Ch.04 · Intelligence in action · Sample work"
       title="A five-company account research sample, built the way we build client work."
       intro="Public UK and US companies, profiled from their own results announcements. Every fact carries a source, a check date and a confidence label."
     >

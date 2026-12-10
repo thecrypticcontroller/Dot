@@ -119,6 +119,13 @@ describe('3D site additions', () => {
     expect(fly).toHaveTextContent('illustration, not client data');
   });
 
+  it('indexes the seven chapters and keeps sound off until asked', () => {
+    const nav = screen.getByRole('navigation', { name: 'Chapters' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(7);
+    expect(within(nav).getByRole('link', { name: /Proof of engineering/ })).toHaveAttribute('href', '#technical-proof');
+    expect(screen.getByRole('button', { name: 'Sound off' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('answers buyer questions in an FAQ', () => {
     const faq = document.getElementById('faq')!;
     expect(faq.querySelectorAll('details')).toHaveLength(8);

@@ -5,7 +5,7 @@ const SETS = { land: { n: 120, dir: 'fly/l' }, port: { n: 90, dir: 'fly/p' } } a
 const frameUrl = (dir: string, i: number) => `${B}${dir}/f${String(i).padStart(3, '0')}.webp`;
 
 const beats = [
-  { from: 0, to: 0.24, eyebrow: 'Chapter 00 · The signal city', text: 'Every account leaves a trail.' },
+  { from: 0, to: 0.24, eyebrow: 'Ch.02 · Every account leaves a trail', text: 'Every account leaves a trail.' },
   { from: 0.24, to: 0.5, eyebrow: 'Sources', text: 'Filings. News. Job posts. Registers.' },
   { from: 0.5, to: 0.76, eyebrow: 'The Controller', text: 'We pull every signal into one place.' },
   { from: 0.76, to: 1.01, eyebrow: 'Output', text: 'Five briefs. Every fact sourced and dated.' },

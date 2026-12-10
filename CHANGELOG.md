@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.0 - 2026-12-10
+- From the ChatGPT plan: seven named chapters (eyebrows + fixed chapter index), particle "intelligence core" shell that assembles on load and leans toward the cursor, adaptive quality (drops pixel ratio, then halves the shell when frames run slow), opt-in synthesised ambient sound with a visible toggle (off by default, never autoplays).
+
 ## 1.8.0 - 2026-12-10
 - Scroll-scrubbed cinematic flythrough after the hero: 120 pre-rendered frames (90 portrait on phones) of our own 3D signal city, sources beaming into the core, core opening into five brief cards. Four masked text beats and a progress bar.
 - Cursor sparks and click fireworks (fine pointers only, off for reduced motion).

@@ -14,6 +14,8 @@ import { Marquee } from './components/Marquee';
 import { Faq } from './components/Faq';
 import { Flythrough } from './components/Flythrough';
 import { Sparks } from './components/Sparks';
+import { ChapterNav } from './components/ChapterNav';
+import { SoundToggle } from './components/SoundToggle';
 import { useEffect } from 'react';
 
 export default function App() {
@@ -37,6 +39,8 @@ export default function App() {
       <div aria-hidden="true" className="grade" />
       <Sparks />
       <Header />
+      <ChapterNav />
+      <SoundToggle />
       <main id="main">
         <Hero />
         <Flythrough />
