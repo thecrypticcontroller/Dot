@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { onEpisode } from '../episodes';
 
 /** Optional ambient sound, synthesised in the browser (no audio files). Off by default; never autoplays. */
 export function SoundToggle() {
@@ -78,8 +79,35 @@ export function SoundToggle() {
       o.start();
       o.stop(ctx.currentTime + 0.2);
     };
+    // Episode change: a short filtered noise sweep, like a scene cut.
+    const sweep = () => {
+      const a = audio.current;
+      if (!a) return;
+      const { ctx } = a;
+      const len = Math.floor(ctx.sampleRate * 0.7);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 3;
+      bp.frequency.setValueAtTime(300, ctx.currentTime);
+      bp.frequency.exponentialRampToValueAtTime(3200, ctx.currentTime + 0.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start();
+    };
     addEventListener('pointerdown', blip);
-    return () => removeEventListener('pointerdown', blip);
+    const offEp = onEpisode(sweep);
+    return () => {
+      removeEventListener('pointerdown', blip);
+      offEp();
+    };
   }, [on]);
   useEffect(
     () => () => {

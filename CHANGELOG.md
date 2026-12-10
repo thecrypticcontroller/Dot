@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0 - 2026-12-10 (anime cinematic universe)
+- Seven episodes: EP01 The awakening → EP07 The next chapter. Episode index, section eyebrows, hero tag and links use narrative labels; service finder is "Choose your storyline" with the same clear service names, deliverables and price rules.
+- Opening (3.4 s + 0.45 s fade, skip any time, no scroll lock, no audio): black, one particle, swarm assembles into the core, energy wave + flash, EP01 tag + TCC title + mascot, camera pushes in.
+- Each episode has its own environment in the existing WebGL world (sky, particle and shell colours, core rim light, horizon haze), blended over ~1 s, with an impact flash on each cut. Uniform changes only: no new geometry, textures or passes.
+- Episode title card (letterbox + flash + "EP0N · title") once per episode per visit; decorative, never blocks input, off for reduced motion.
+- Phones get their own camera path and core positions (top band, alternating sides).
+- Optional sound: a short sweep on episode cuts, only when sound is on.
+- Technical proof now comes before the pilot so episodes run in order.
+
 ## 1.10.0 - 2026-12-10 (review fixes)
 - Intro: removed the 2.6 s loading screen; brand title now 1.5 s + 0.45 s fade, skip button from the first frame, never locks scrolling, any key/click/scroll/touch skips it. WebGL scenes start after the intro so shader compiles cannot stall it.
 - Sound: pending suspend timer is cancelled when sound is re-enabled; unmount clears the timer and closes the context; UI stays off if Web Audio is missing. 5 new tests incl. rapid on/off/on.

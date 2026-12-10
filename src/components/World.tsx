@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MorphBackdrop } from './MorphBackdrop';
 import { hasWebGL } from '../webgl';
 import { afterIntro } from '../introGate';
+import { currentEpisode } from '../episodes';
 
 /** Full-page WebGL world behind every section. Falls back to the SVG morph backdrop. */
 export function World() {
@@ -20,7 +21,7 @@ export function World() {
         .then(({ mountWorld }) => {
           if (dead) return;
           try {
-            dispose = mountWorld(c).dispose;
+            dispose = mountWorld(c, currentEpisode()).dispose;
             setGl(true);
           } catch {
             setGl(false); // context lost or refused: keep the SVG backdrop

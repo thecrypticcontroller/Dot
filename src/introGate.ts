@@ -19,7 +19,7 @@ export function afterIntro(fn: () => void): () => void {
   let live = true;
   waiters.push(() => live && fn());
   // Safety net: never hold the 3D back for long, even if the intro is interrupted oddly.
-  const t = window.setTimeout(markIntroDone, 3000);
+  const t = window.setTimeout(markIntroDone, 4500);
   return () => {
     live = false;
     window.clearTimeout(t);

@@ -146,13 +146,13 @@ export function Services() {
   return (
     <Section
       id="services"
-      eyebrow="Ch.04 · Intelligence in action · Offers"
+      eyebrow="EP04 · Intelligence in action · Offers"
       title="Four ways to start. Finished work, not software."
       intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
     >
       <div className="finder card">
-        <p className="label-sm">Find the right service</p>
-        <p className="mt-1 text-sm text-slate-400">What is slowing you down?</p>
+        <p className="label-sm">Choose your storyline</p>
+        <p className="mt-1 text-sm text-slate-400">What is slowing you down? Pick one and we will point you to the right service.</p>
         <div className="finder-opts" role="group" aria-label="Find the right service">
           {offers.map((o, i) => (
             <button key={o.need} type="button" aria-pressed={pick === i} className="finder-opt" onClick={() => setPick(i)}>

@@ -103,7 +103,7 @@ export function Story() {
   const header = (
     <div className="container-x flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="eyebrow">Ch.03 · From signals to insights</p>
+        <p className="eyebrow">EP03 · The transformation · From signals to insights</p>
         <h2 id="story-heading" data-split className="mt-3 text-[1.75rem] leading-tight sm:text-4xl">What we do, in five scenes.</h2>
       </div>
       <button type="button" className="btn-ghost shrink-0" onClick={() => setVideo(true)}>

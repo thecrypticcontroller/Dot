@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { SoundToggle } from '../components/SoundToggle';
+import { EPISODE_EVENT } from '../episodes';
 
 class FakeParam {
   value = 0;
@@ -22,11 +23,15 @@ const made: FakeCtx[] = [];
 class FakeCtx {
   state: 'running' | 'suspended' | 'closed' = 'running';
   currentTime = 0;
+  sampleRate = 8000;
+  sweeps = 0;
   destination = new FakeNode();
   constructor() { made.push(this); }
   createGain() { return new FakeNode(); }
   createBiquadFilter() { return new FakeNode(); }
   createOscillator() { return new FakeNode(); }
+  createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) }; }
+  createBufferSource() { this.sweeps++; return Object.assign(new FakeNode(), { buffer: null as unknown }); }
   resume() { this.state = 'running'; return Promise.resolve(); }
   suspend() { this.state = 'suspended'; return Promise.resolve(); }
   close() { this.state = 'closed'; return Promise.resolve(); }
@@ -86,5 +91,19 @@ describe('SoundToggle', () => {
     fireEvent.click(screen.getByRole('button'));
     unmount();
     expect(made[0].state).toBe('closed');
+  });
+
+  it('plays an episode sweep only while sound is on', () => {
+    render(<SoundToggle />);
+    const ep = () => act(() => { window.dispatchEvent(new CustomEvent(EPISODE_EVENT, { detail: { index: 2 } })); });
+    ep();
+    expect(made).toHaveLength(0); // off: no audio context at all
+    const btn = screen.getByRole('button');
+    fireEvent.click(btn);
+    ep();
+    expect(made[0].sweeps).toBe(1);
+    fireEvent.click(btn);
+    ep();
+    expect(made[0].sweeps).toBe(1);
   });
 });

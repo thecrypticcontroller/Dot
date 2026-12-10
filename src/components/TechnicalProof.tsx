@@ -8,7 +8,7 @@ export function TechnicalProof() {
   return (
     <Section
       id="technical-proof"
-      eyebrow="Ch.05 · Proof of engineering"
+      eyebrow="EP05 · Proof of engineering"
       title="Engineering you can inspect yourself."
       intro={
         <>

@@ -117,11 +117,22 @@ describe('3D site additions', () => {
     expect(fly).toHaveTextContent('illustration, not client data');
   });
 
-  it('indexes the seven chapters and keeps sound off until asked', () => {
-    const nav = screen.getByRole('navigation', { name: 'Chapters' });
+  it('indexes the seven episodes and keeps sound off until asked', () => {
+    const nav = screen.getByRole('navigation', { name: 'Episodes' });
     expect(within(nav).getAllByRole('link')).toHaveLength(7);
-    expect(within(nav).getByRole('link', { name: /Proof of engineering/ })).toHaveAttribute('href', '#technical-proof');
+    expect(within(nav).getByRole('link', { name: /EP05\s*Proof of engineering/ })).toHaveAttribute('href', '#technical-proof');
+    expect(within(nav).getByRole('link', { name: /EP07\s*The next chapter/ })).toHaveAttribute('href', '#contact');
+    for (const [id, ep] of [['services', 'EP04'], ['technical-proof', 'EP05'], ['contact', 'EP07']]) {
+      expect(document.getElementById(id)).toHaveTextContent(ep);
+    }
     expect(screen.getByRole('button', { name: 'Sound off' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('uses narrative labels, not game terms, and keeps service discovery clear', () => {
+    const body = document.body.textContent ?? '';
+    for (const term of ['Press Start', 'Mission Select', 'PLAYER', 'P1 ']) expect(body).not.toContain(term);
+    expect(screen.getByRole('link', { name: /Begin the story/ })).toHaveAttribute('href', '#flythrough');
+    expect(document.getElementById('services')).toHaveTextContent('Choose your storyline');
   });
 
   it('answers buyer questions in an FAQ', () => {

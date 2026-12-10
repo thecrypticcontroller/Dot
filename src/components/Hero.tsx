@@ -47,7 +47,7 @@ export function Hero() {
         <div className="hero-stage relative order-first -mx-5 h-[54svh] min-h-[380px] sm:mx-0 lg:order-none lg:-mr-[6vw] lg:h-[calc(100svh-4rem)]">
           <Hero3D sectionId="top" />
           <div aria-hidden="true" className="hud pointer-events-none absolute inset-0">
-            <div className="hud-tag"><b>TCC</b> RESEARCH &amp; INTELLIGENCE</div>
+            <div className="hud-tag"><b>EP01</b> THE AWAKENING</div>
             <ul className="hud-stats">
               <li><span>Account research</span></li>
               <li><span>Knowledge maps</span></li>
@@ -55,7 +55,7 @@ export function Hero() {
             </ul>
             <div className="hud-radar"><i /><b /><b /><b /></div>
           </div>
-          <a href="#services" className="hud-start">Explore services ▸</a>
+          <a href="#flythrough" className="hud-start">Begin the story ▸</a>
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-950 to-transparent" />
         </div>
       </div>

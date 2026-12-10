@@ -34,7 +34,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Ch.07 · Let's build what's next"
+      eyebrow="EP07 · The next chapter · Let's build what's next"
       title="Request a Research Pilot"
       intro="Tell us which accounts you are looking at and what you need to know. If an email app does not open, copy the address and write from any client. We reply by email."
     >

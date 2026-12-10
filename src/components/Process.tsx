@@ -12,7 +12,7 @@ export function Process() {
   return (
     <Section
       id="how-we-work"
-      eyebrow="Ch.06 · Built with confidence · How we work"
+      eyebrow="EP06 · Built with confidence · How we work"
       title="Understand → Scope → Demonstrate → Validate → Deliver"
       intro="A simple sequence that keeps both sides honest about what is being built and how it will be checked."
     >
