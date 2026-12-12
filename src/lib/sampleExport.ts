@@ -111,7 +111,7 @@ ${c.uncertainties.map((u) => `      <li><b>${u.severity}</b> — ${esc(plainCita
 </style>
 </head>
 <body>
-  <p class="meta">The Cryptic Controller · AI Automation &amp; B2B Research Studio</p>
+  <p class="meta">The Cryptic Controller · B2B Research Studio</p>
   <h1>B2B Account Research — Five-Company Sample</h1>
   <div class="banner"><b>${DISCLOSURE}</b><br>${esc(DISCLOSURE_LONG)}</div>
   <h3>How to read this</h3>

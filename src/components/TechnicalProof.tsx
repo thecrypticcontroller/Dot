@@ -2,13 +2,14 @@ import { Section } from './Section';
 import { ExternalIcon, GitHubIcon } from './Icons';
 import { projects, projectsVerifiedOn } from '../data/projects';
 import { site } from '../config';
+import { eyebrow } from '../episodes';
 
 export function TechnicalProof() {
   const [flagship, ...rest] = [...projects].sort((a, b) => Number(!!b.flagship) - Number(!!a.flagship));
   return (
     <Section
       id="technical-proof"
-      eyebrow="Technical Proof"
+      eyebrow={eyebrow('technical-proof')}
       title="Engineering you can inspect yourself."
       intro={
         <>

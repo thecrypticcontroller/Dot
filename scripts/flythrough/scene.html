@@ -1,0 +1,88 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#04060d;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const PT=location.search.includes('p=1');const W=PT?720:1280,H=PT?1280:720;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);
+R.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(R.domElement);
+const envT=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+const S=new THREE.Scene();S.background=new THREE.Color(0x04060d);S.fog=new THREE.FogExp2(0x04060d,0.028);
+const C=new THREE.PerspectiveCamera(PT?72:48,W/H,.1,300);
+S.add(new THREE.HemisphereLight(0x7fa8ff,0x05070f,.5));
+const key=new THREE.PointLight(0x38d6ff,40,60);S.add(key);
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+// floor grid
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+ vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:`varying vec3 w;void main(){vec2 q=w.xz/2.;vec2 g=abs(fract(q)-.5)/fwidth(q);float l=1.-min(min(g.x,g.y),1.);float f=exp(-length(w.xz-cameraPosition.xz)*.035);gl_FragColor=vec4(vec3(.22,.84,1.)*1.6,l*.5*f);}`}));
+fl.rotation.x=-Math.PI/2;S.add(fl);
+// data city: towers with window texture
+const wk=document.createElement('canvas');wk.width=64;wk.height=256;const wx=wk.getContext('2d');wx.fillStyle='#070b18';wx.fillRect(0,0,64,256);
+for(let y=4;y<256;y+=10)for(let x=4;x<64;x+=10){if(rnd()<.32){wx.fillStyle=rnd()<.8?'#38d6ff':'#a78bfa';wx.globalAlpha=.4+rnd()*.6;wx.fillRect(x,y,5,4)}}
+const wt=new THREE.CanvasTexture(wk);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+const tm=new THREE.MeshStandardMaterial({color:0x0b1226,roughness:.35,metalness:.7,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.85});
+const city=new THREE.Group();S.add(city);
+for(let i=0;i<260;i++){const x=(rnd()-.5)*120,z=-rnd()*150+20;if(Math.abs(x)<9)continue;if(Math.hypot(x-0,z+105)<20)continue;const h=4+rnd()**2*34,w=2+rnd()*3;
+ const g=new THREE.BoxGeometry(w,h,w);const m=new THREE.Mesh(g,tm);m.position.set(x,h/2,z);city.add(m)}
+// source chips
+function chip(txt,col){const k=document.createElement('canvas');k.width=512;k.height=160;const x=k.getContext('2d');
+ x.fillStyle='rgba(6,12,28,.85)';x.strokeStyle=col;x.lineWidth=6;x.beginPath();x.roundRect(6,6,500,148,24);x.fill();x.stroke();
+ x.fillStyle=col;x.font='bold 62px DejaVu Sans, sans-serif';x.fillText(txt,40,102);
+ const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.Mesh(new THREE.PlaneGeometry(3.2,1),new THREE.MeshBasicMaterial({map:t,transparent:true,side:2,toneMapped:false}))}
+const labels=['FILINGS','NEWS','JOB POSTS','REGISTERS','COMPANY SITE','PRESS','FILINGS','NEWS','JOB POSTS','REGISTERS'];
+const chips=[];labels.forEach((l,i)=>{const m=chip(l,i%2?'#38d6ff':'#a78bfa');const s=i%2?1:-1;m.position.set(s*(3.2+rnd()*2),2.5+rnd()*5,-10-i*9);m.rotation.y=-s*.5;S.add(m);chips.push(m)});
+// beams: lines from chips to core
+const core=new THREE.Vector3(0,6,-105);
+const beamMat=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{t:{value:0}},
+ vertexShader:`attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float t;varying float v;void main(){float p=fract(v*3.-t*2.);float g=smoothstep(.0,.15,p)*smoothstep(.4,.15,p);gl_FragColor=vec4(vec3(.22,.84,1.)*2.,.15+g);}`});
+chips.forEach(c=>{const pts=new THREE.CatmullRomCurve3([c.position.clone(),c.position.clone().lerp(core,.5).add(new THREE.Vector3(0,6,0)),core]).getPoints(60);
+ const g=new THREE.BufferGeometry().setFromPoints(pts);g.setAttribute('a',new THREE.Float32BufferAttribute(pts.map((_,i)=>i/59),1));S.add(new THREE.Line(g,beamMat))});
+// core
+const coreM=new THREE.Mesh(new THREE.IcosahedronGeometry(3,3),new THREE.MeshPhysicalMaterial({color:0x0a1430,metalness:.2,roughness:.15,iridescence:1,iridescenceIOR:1.6,clearcoat:1,emissive:0x0a1a4a,emissiveIntensity:.5,flatShading:true,envMap:envT,envMapIntensity:1.6}));
+coreM.position.copy(core);S.add(coreM);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.2,.04,8,120),new THREE.MeshBasicMaterial({color:0x38d6ff,toneMapped:false,transparent:true}));ring.position.copy(core);S.add(ring);
+const ring2=new THREE.Mesh(ring.geometry,ring.material.clone());ring2.position.copy(core);ring2.scale.setScalar(1.35);S.add(ring2);
+// brief cards
+function card(n){const k=document.createElement('canvas');k.width=360;k.height=480;const x=k.getContext('2d');
+ x.fillStyle='#dfe7f7';x.beginPath();x.roundRect(0,0,360,480,22);x.fill();
+ x.fillStyle='#38d6ff';x.fillRect(24,24,312,52);x.fillStyle='#04121c';x.font='bold 28px DejaVu Sans, sans-serif';x.fillText('ACCOUNT 0'+n,40,60);
+ for(let i=0;i<9;i++){x.fillStyle=i%3==0?'rgba(10,20,48,.75)':'rgba(10,20,48,.25)';x.fillRect(28,104+i*36,i%3==0?220:300-(i*23%90),14)}
+ x.fillStyle='#7c8cff';for(let i=0;i<3;i++){x.beginPath();x.arc(40,430-i*0,8,0,7);x.fill()}
+ x.fillStyle='rgba(10,20,48,.6)';x.font='18px DejaVu Sans, sans-serif';x.fillText('sources: 6 · dated',58,436);
+ const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ return new THREE.Mesh(new THREE.PlaneGeometry(3,4),new THREE.MeshBasicMaterial({map:t,transparent:true,side:2,color:0xb8c4dd}))}
+const cards=[1,2,3,4,5].map(n=>{const m=card(n);m.position.copy(core);m.scale.setScalar(.01);S.add(m);return m});
+// dust
+const dg=new THREE.BufferGeometry();const dp=[];for(let i=0;i<2500;i++)dp.push((rnd()-.5)*60,rnd()*30,-rnd()*150+10);
+dg.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));S.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0x9fdcff,size:.08,transparent:true,opacity:.7})));
+// composer
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(S,C));const bloom=new UnrealBloomPass(new THREE.Vector2(W,H),.5,.5,.6);comp.addPass(bloom);comp.addPass(new OutputPass());
+const path=new THREE.CatmullRomCurve3([new THREE.Vector3(0,40,40),new THREE.Vector3(0,18,10),new THREE.Vector3(0,4,-20),new THREE.Vector3(1.5,3.5,-55),new THREE.Vector3(-1,5,-80),new THREE.Vector3(0,6.5,-93)]);
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+window.renderAt=(t)=>{
+ const pt=Math.min(1,t/0.72);const e=ease(pt);
+ C.position.copy(path.getPoint(e));
+ const look=e<.95?path.getPoint(Math.min(1,e+.05)):core.clone();look.lerp(core,Math.max(0,(e-.55)/.45));C.lookAt(look);
+ C.rotation.z+=Math.sin(e*Math.PI)*.08;
+ key.position.copy(C.position).add(new THREE.Vector3(0,2,-6));
+ beamMat.uniforms.t.value=t*3;
+ coreM.rotation.set(t*2,t*3,0);ring.rotation.set(Math.PI/2+t,t*2,0);ring2.rotation.set(t*1.5,Math.PI/3,t);
+ const x=Math.max(0,(t-.66)/.34);const xe=ease(Math.min(1,x));
+ coreM.scale.setScalar(1-xe*.75);ring.scale.setScalar(1+xe*.6);ring.material.opacity=1-xe;ring2.material.opacity=1-xe;ring.visible=ring2.visible=xe<.97;beamMat.opacity=1;
+ cards.forEach((c,i)=>{if(!PT){const a=(i-2)*.42;c.position.set(core.x+Math.sin(a)*7.5*xe,core.y+(-Math.cos(a)*2+2)*xe-.4*xe,core.z+ (1-Math.cos(a))*2.5*xe+1*xe);
+  c.rotation.set(0,-a*xe*.9,0);}else{const col=[-1,1,-1,1,0][i],row=[1,1,-1,-1,0][i];c.position.set(core.x+col*1.75*xe,core.y+row*2.3*xe,core.z+(i==4?2.2:0)*xe);c.rotation.set(0,-col*.18*xe,0);}
+  c.scale.setScalar(.01+xe*.99);});
+ bloom.strength=.45+Math.sin(t*Math.PI)*.25;
+ comp.render();
+};
+window.ready=true;
+</script></body></html>

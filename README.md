@@ -2,12 +2,12 @@
 
 **Research Smarter. Automate Better. Build with Confidence.**
 
-Marketing site for The Cryptic Controller, an independent AI Automation & B2B Research Studio. Single-page React app aimed at turning UK/US B2B visitors into qualified conversations and small, clearly scoped paid pilots.
+Marketing site for The Cryptic Controller, an independent B2B Research Studio. Single-page React app aimed at turning UK/US B2B visitors into qualified conversations and small, clearly scoped paid pilots.
 
 ## Sections
 
 1. **Hero**: brand tagline and the headline "Turn Hours of B2B Research Into Actionable, Source-Backed Insights", with "Request a Research Pilot" (prefilled email) and "View Sample Work" CTAs
-2. **Services**: B2B Account Research as the lead service; RFQ & BidOps Automation and AI Workflow Automation as secondary. Each lists its deliverables and who it suits.
+2. **Services**: B2B Account Research as the lead service; RFQ & BidOps Automation and Workflow Automation as secondary. Each lists its deliverables and who it suits.
 3. **Sample Work**: five-company research sample with citations, check dates, confidence labels, uncertainty notes and an explicit *Demonstration — Not Client Work* banner, plus PDF / CSV / HTML downloads
 4. **Paid Pilot**: the Five-Account Research Pilot, covering scope, deliverables, human review, next steps and what is not promised. No prices, deadlines, metrics or guarantees.
 5. **Technical Proof**: Agentic-OS (flagship) plus other public repositories, each checked against its source
@@ -84,4 +84,4 @@ Edit `src/data/projects.ts`. Only list public repositories, and only claim what 
 
 ## Disclosure
 
-Independent studio building practical AI and automation solutions. Demonstrations and engineering projects are not presented as paid client engagements. Companies named in the research sample are used for illustration only and imply no relationship.
+Independent studio doing B2B research and workflow automation. Demonstrations and engineering projects are not presented as paid client engagements. Companies named in the research sample are used for illustration only and imply no relationship.

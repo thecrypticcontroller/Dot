@@ -3,6 +3,7 @@ import { Section } from './Section';
 import { DocIcon, ExternalIcon } from './Icons';
 import { DISCLOSURE, downloads } from '../lib/sampleExport';
 import { VERIFIED_ON, companies, labelText, sources, type Label } from '../data/research';
+import { eyebrow } from '../episodes';
 
 const tagStyle: Record<Label, string> = {
   'verified-primary': 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
@@ -54,7 +55,7 @@ export function SampleWork() {
   return (
     <Section
       id="sample-work"
-      eyebrow="Sample Work"
+      eyebrow={eyebrow('sample-work', 'Sample work')}
       title="A five-company account research sample, built the way we build client work."
       intro="Public UK and US companies, profiled from their own results announcements. Every fact carries a source, a check date and a confidence label."
     >

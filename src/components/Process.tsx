@@ -1,8 +1,9 @@
 import { Section } from './Section';
+import { eyebrow } from '../episodes';
 
 const steps = [
   { name: 'Understand', text: 'We learn the workflow as it runs today: inputs, people, tools and where time is lost.' },
-  { name: 'Scope', text: 'We agree one deliverable, what “good” looks like and what is out of scope — in writing.' },
+  { name: 'Scope', text: 'We agree one deliverable, what “good” looks like and what is out of scope, in writing.' },
   { name: 'Demonstrate', text: 'We build a focused demonstration on representative inputs so you can see the approach early.' },
   { name: 'Validate', text: 'You review the output against sources and your own judgement. We fix what does not hold up.' },
   { name: 'Deliver', text: 'Final output, documentation and handover. Any next step is a separate decision.' },
@@ -12,7 +13,7 @@ export function Process() {
   return (
     <Section
       id="how-we-work"
-      eyebrow="How We Work"
+      eyebrow={eyebrow('how-we-work', 'How we work')}
       title="Understand → Scope → Demonstrate → Validate → Deliver"
       intro="A simple sequence that keeps both sides honest about what is being built and how it will be checked."
     >
