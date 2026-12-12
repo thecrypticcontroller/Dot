@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.16.0 - 2026-12-12 (proof over adjectives)
+- Hero: "Check before you buy" line with counts computed from the data files (5 listed companies, 25 sourced facts, 8 dated sources, checked 29 Nov 2026, 4 public repos). Links to the sample and the repos.
+- Story scene: the invented example card (Head of Growth / New market launch / p.4) is replaced by a real line from the sample: Sage ARR £2,884m (+12%) with its source and date.
+- Marquee: slogans replaced by the source types the sample actually uses.
+- Services: heading "One offer with a public sample. Three newer ones." Each offer says what you can check today; the three newer ones say there is no finished example yet.
+- Tests: proof counts match the data, no invented example text, offers carry a proof line.
+
 ## 1.15.0 - 2026-12-12 (founder voice, no AI talk in the sales copy)
 - Removed "AI" from the sales copy: descriptor is now "Independent B2B Research Studio"; hero, services, FAQ, footer, page title/meta, sample report header.
 - New headline: "We do the account research. You walk into the pitch ready." Hero copy written as a small studio talking to the buyer.

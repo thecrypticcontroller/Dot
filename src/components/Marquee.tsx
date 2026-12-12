@@ -1,4 +1,4 @@
-const words = ['Research Smarter', 'Automate Better', 'Build with Confidence', 'Source-Backed', 'Human-Checked'];
+const words = ['Annual results', 'RNS announcements', 'Investor relations', 'Every fact dated', 'Checked by a person'];
 
 /** Kinetic type band; speed and skew follow scroll velocity (see motion.ts). */
 export function Marquee({ reverse = false }: { reverse?: boolean }) {

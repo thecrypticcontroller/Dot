@@ -367,3 +367,7 @@
 @media (prefers-reduced-motion: reduce) { .mobile-cta { transition: none; } }
 /* Conversion blocks sit on a solid panel so the 3D core never runs through the price or the steps */
 .pilot-offer, .pipe { background: rgba(6,10,22,.94); }
+
+/* Proof links in the hero: real counts from the sample and repo data. */
+.hero-proof a { color: #7dd3fc; text-decoration: underline; text-decoration-color: rgba(125,211,252,.35); text-underline-offset: 3px; }
+.hero-proof a:hover { color: #fff; }

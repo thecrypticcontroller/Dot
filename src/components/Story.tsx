@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { mailto, pilotEmail } from '../config';
 import { MailIcon } from './Icons';
 import { eyebrow } from '../episodes';
+import { exampleFact } from '../data/proof';
 
 interface Scene {
   pose: string;
@@ -12,17 +13,17 @@ interface Scene {
 
 const scenes: Scene[] = [
   { pose: 'head1', kicker: 'The problem', line: "Your agency's pipeline is full of names. Not reasons to call.", fx: 'none' },
-  { pose: 'cross', kicker: 'The cost', line: 'Your team burns hours digging through websites, news and job posts just to write one good email.', fx: 'tabs' },
+  { pose: 'cross', kicker: 'The cost', line: 'One good outreach email can mean an hour in results statements, job posts and the news.', fx: 'tabs' },
   { pose: 'full', kicker: 'The fix', line: 'So we do the digging for you.', fx: 'palm' },
-  { pose: 'present', kicker: 'What you get', line: 'Evidence-backed account research: who to contact, why now, and a source link for every claim.', fx: 'cards' },
+  { pose: 'present', kicker: 'What you get', line: 'Each brief gives the likely buyer role, the reason to call now, and a dated source link for every fact.', fx: 'cards' },
   { pose: 'head3', kicker: 'Start small', line: 'Start with a pilot. Five accounts. Three hundred pounds.', fx: 'price' },
 ];
 
 const tabs = ['company-site.com/news', 'LinkedIn jobs', 'Annual report.pdf', 'Press release', 'Funding round?', 'Who runs marketing?'];
 const cards = [
-  { k: 'Who', v: 'Head of Growth (role)' },
-  { k: 'Why now', v: 'New market launch, Q1' },
-  { k: 'Source', v: 'Results statement, p.4' },
+  { k: 'Company', v: exampleFact.company },
+  { k: 'Fact', v: exampleFact.fact },
+  { k: 'Source', v: exampleFact.published ? `${exampleFact.source}, ${exampleFact.published}` : exampleFact.source },
 ];
 
 function FX({ fx }: { fx: Scene['fx'] }) {
@@ -43,7 +44,7 @@ function FX({ fx }: { fx: Scene['fx'] }) {
             <span>{c.v}</span>
           </div>
         ))}
-        <small>Illustration, not client data</small>
+        <small>Real line from our public sample. Not client work.</small>
       </div>
     );
   if (fx === 'price')

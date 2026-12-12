@@ -2,6 +2,7 @@ import { mailto, pilotEmail, site } from '../config';
 import { ArrowIcon, CheckIcon, MailIcon } from './Icons';
 import { Hero3D } from './Hero3D';
 import { epNo, episodes } from '../episodes';
+import { proof } from '../data/proof';
 
 const commitments = [
   'Every research claim linked to a source and a check date',
@@ -43,6 +44,11 @@ export function Hero() {
               </li>
             ))}
           </ul>
+          <p className="hero-proof mt-6 max-w-2xl text-sm text-slate-400">
+            <span className="text-slate-300">Check before you buy:</span>{' '}
+            <a href="#sample-work">a public sample of {proof.companies} listed UK and US companies, {proof.facts} facts from {proof.sources} dated sources, checked {proof.checkedOn}</a>
+            {' '}and <a href="#technical-proof">{proof.repos} public code repos</a>.
+          </p>
           </div>
         </div>
         <div className="hero-stage relative order-first -mx-5 h-[54svh] min-h-[380px] sm:mx-0 lg:order-none lg:-mr-[6vw] lg:h-[calc(100svh-4rem)]">

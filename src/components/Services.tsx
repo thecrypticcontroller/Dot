@@ -20,6 +20,8 @@ interface Offer {
   /** Price approved by the studio owner for publication. Unapproved prices never ship in production. */
   approved: boolean;
   note?: string;
+  /** What a buyer can check today. Only the pilot has a public sample; the rest say so plainly. */
+  proof: string;
 }
 
 // Unapproved prices are getters so production builds (flag unset) contain no proposed figures at all.
@@ -37,6 +39,7 @@ const offers: Offer[] = [
     outcome: 'Five pitch-ready account briefs.',
     need: 'I need better prospects to pitch',
     approved: true,
+    proof: 'Open the five-company sample below: same format you get.',
     note: pilot.freeSample?.approved ? `${pilot.freeSample.text}.` : undefined,
   },
   {
@@ -54,6 +57,7 @@ const offers: Offer[] = [
     outcome: 'Your know-how, written down and usable.',
     need: "Our team's know-how is scattered",
     approved: false,
+    proof: 'New offer: no finished example to show yet. We scope it with you first.',
     note: 'Runs on your own assistant subscription (Claude or similar). NDA on request; we keep no copies of your data.',
   },
   {
@@ -71,6 +75,7 @@ const offers: Offer[] = [
     outcome: 'No missed rule changes.',
     need: 'Rules keep changing on us',
     approved: false,
+    proof: 'New offer: no finished example to show yet. We scope it with you first.',
     note: 'Research, not legal advice.',
   },
   {
@@ -88,6 +93,7 @@ const offers: Offer[] = [
     outcome: 'No surprise API breakages.',
     need: 'Third-party APIs keep breaking',
     approved: false,
+    proof: 'New offer: no finished example to show yet. We scope it with you first.',
   },
 ];
 
@@ -132,6 +138,7 @@ function OfferCard({ o, n, picked }: { o: Offer; n: number; picked: boolean }) {
         </ul>
         <p className="mt-auto pt-6 text-sm text-slate-500"><span className="text-slate-300">For:</span> {o.for}.</p>
         {o.note && <p className="mt-2 text-xs text-slate-500">{o.note}</p>}
+        <p className="offer-proof mt-2 text-xs text-slate-400">{o.proof}</p>
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
           <span className="mission-chip">⏱ {o.time}</span>
           <a href={mailto(`Offer: ${o.title}`, `Hello,\n\nWe are interested in the ${o.title}.\n\nCompany:\nWhat we need:\n\nThanks,`)} className="mission-go">
@@ -149,7 +156,7 @@ export function Services() {
     <Section
       id="services"
       eyebrow={eyebrow('services', 'Offers')}
-      title="Four ways to start. Finished work, not software."
+      title="One offer with a public sample. Three newer ones."
       intro="We do the research with our own tools and sell you the checked result. Each offer has a fixed scope, agreed in writing before work starts."
     >
       <div className="finder card">
