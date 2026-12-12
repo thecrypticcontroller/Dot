@@ -53,9 +53,10 @@ describe('App', () => {
     for (const h of mailLinks) expect(h.startsWith('mailto:studio@example.test')).toBe(true);
   });
 
-  it('publishes no prices, guarantees or metrics in the pilot section', () => {
+  it('publishes only the approved pilot amounts, and no guarantees or metrics, in the pilot section', () => {
     const text = document.getElementById('pilot')!.textContent ?? '';
-    expect(text).not.toMatch(/[£$€]\s?\d/);
+    const amounts = new Set(text.match(/[£$€]\s?\d[\d,.]*/g) ?? []);
+    expect([...amounts].sort()).toEqual(['£150', '£300']);
     expect(text).not.toMatch(/\d+\s?%/);
     expect(text).toMatch(/Proposals, not completed projects/);
   });
@@ -163,6 +164,38 @@ describe('pricing review build', () => {
       expect(card).toHaveTextContent('Proposed · pending approval');
     }
     expect(offers.getByRole('article', { name: 'Account Research Pilot' })).not.toHaveTextContent(/proposed/i);
+  });
+
+});
+
+describe('pilot conversion', () => {
+  beforeEach(() => render(<App />));
+
+  it('states the approved pilot terms up front with a direct call to action', () => {
+    const offer = document.querySelector('.pilot-offer')!;
+    for (const t of ['£300', '5 target accounts', '5 working days', '£150 deposit']) expect(offer).toHaveTextContent(t);
+    expect(offer.querySelector('.pilot-offer-free')).toHaveTextContent('one extra account researched free'); // approved 2026-12-12
+    expect(offer).not.toHaveTextContent(/pending approval/i);
+    const start = within(offer as HTMLElement).getByRole('link', { name: /Start the pilot/ });
+    expect(start.getAttribute('href')).toMatch(/^mailto:/);
+    expect(within(offer as HTMLElement).getByRole('link', { name: /See a sample brief/ })).toHaveAttribute('href', '#sample-work');
+  });
+
+  it('explains how a brief is built, with the human check called out', () => {
+    const fig = screen.getByRole('figure', { name: /How each brief is built/ });
+    expect(within(fig).getAllByRole('listitem')).toHaveLength(5);
+    expect(fig).toHaveTextContent('Every cited figure checked against its source');
+    expect(fig).toHaveTextContent('Person');
+  });
+
+  it('keeps the next steps consistent with a fixed price', () => {
+    expect(document.getElementById('pilot')).not.toHaveTextContent(/scope & quote/i);
+  });
+
+  it('has a hidden-until-needed phone pilot button that is not focusable while hidden', () => {
+    const cta = document.querySelector('.mobile-cta')!;
+    expect(cta).toHaveAttribute('tabindex', '-1');
+    expect(cta).toHaveTextContent('£300 pilot · 5 accounts');
   });
 });
 

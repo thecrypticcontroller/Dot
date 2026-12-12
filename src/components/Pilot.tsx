@@ -2,6 +2,8 @@ import { Section } from './Section';
 import { CheckIcon, MailIcon } from './Icons';
 import { mailto, pilotEmail } from '../config';
 import { eyebrow } from '../episodes';
+import { PilotOffer } from './PilotOffer';
+import { BriefPipeline } from './BriefPipeline';
 
 const scope = [
   'Up to five target accounts that you name, or criteria we agree on to choose them',
@@ -26,7 +28,7 @@ const review = [
 const nextSteps = [
   { t: 'Send a short brief', d: 'Use the prefilled email: accounts, questions, how you will use the output.' },
   { t: 'Scope reply', d: 'We confirm what is feasible from public sources and flag anything that is not.' },
-  { t: 'Written scope & quote', d: 'Deliverables, exclusions and price in writing. Nothing starts until you agree.' },
+  { t: 'Written scope', d: 'Deliverables, exclusions and the fixed price in writing. Nothing starts until you agree.' },
   { t: 'Research & review', d: 'We build and check the briefs, then hand them to you for review.' },
   { t: 'Handover', d: 'Final files are yours. Any further work is a separate decision.' },
 ];
@@ -67,7 +69,11 @@ export function Pilot() {
       title="The Five-Account Research Pilot"
       intro="A small, paid, clearly scoped first engagement. You get five account briefs built the way the sample is built, and can judge real output rather than a sales deck."
     >
-      <div className="grid gap-5 lg:grid-cols-3">
+      <PilotOffer />
+      <div className="mt-8">
+        <BriefPipeline />
+      </div>
+      <div className="mt-8 grid gap-5 lg:grid-cols-3">
         <Block title="Scope" items={scope} />
         <Block title="Deliverables" items={deliverables} />
         <Block title="Human review" items={review} />

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Section } from './Section';
 import { ArrowIcon, CheckIcon, DocIcon, FlowIcon, SearchIcon } from './Icons';
 import { useTilt } from '../useTilt';
-import { mailto } from '../config';
+import { mailto, pilot } from '../config';
 import { eyebrow } from '../episodes';
 
 interface Offer {
@@ -28,8 +28,8 @@ const offers: Offer[] = [
     icon: <SearchIcon />,
     tag: 'Lead offer',
     title: 'Account Research Pilot',
-    time: '5 working days',
-    price: '£300',
+    time: pilot.time,
+    price: pilot.price,
     cadence: 'one-off pilot',
     summary: 'Five target accounts researched from public sources, each with evidence links, a recent trigger and an outreach angle.',
     includes: ['One brief per account, every fact cited and dated', 'Likely buyer role and why now', 'Spreadsheet export for your CRM'],
@@ -37,6 +37,7 @@ const offers: Offer[] = [
     outcome: 'Five pitch-ready account briefs.',
     need: 'I need better prospects to pitch',
     approved: true,
+    note: pilot.freeSample?.approved ? `${pilot.freeSample.text}.` : undefined,
   },
   {
     icon: <FlowIcon />,

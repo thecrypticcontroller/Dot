@@ -50,3 +50,22 @@ export const generalEmail = {
   subject: 'Enquiry — The Cryptic Controller',
   body: ['Hello,', '', 'What we are working on:', '', 'Where we think you could help:', '', 'Thanks,'].join('\n'),
 };
+
+/**
+ * Pilot terms in one place. Only owner-approved terms ship: price, five accounts, five working
+ * days and the £150 deposit were approved on 2026-12-09; the free extra sample account on
+ * 2026-12-12. Set approved to false to hold a term back to review builds only.
+ */
+export const pilot = {
+  price: '£300',
+  accounts: 5,
+  time: '5 working days',
+  deposit: '£150',
+  get freeSample(): { text: string; approved: boolean } | null {
+    const approved = true;
+    if (approved || import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true') {
+      return { text: 'Plus one extra account researched free, so you can judge a brief before you pay', approved };
+    }
+    return null;
+  },
+};

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 - 2026-12-12 (pilot conversion polish)
+- Pilot terms in one place (`pilot` in src/config.ts): £300, 5 accounts, 5 working days once scope is agreed, £150 deposit, plus one extra account researched free (approved 2026-12-12).
+- Pilot offer panel at the top of the pilot section: price, terms, "Start the pilot" and "See a sample brief".
+- "How each brief is built" diagram: brief → source sweep → fact extraction → human check → delivery, with who does each step (You / AI / Person). HTML + CSS, no WebGL; static with reduced motion.
+- Phone-only "£300 pilot · 5 accounts" button once the hero has scrolled away; hidden over the pilot and contact sections.
+- Next steps: "Written scope & quote" → "Written scope" (the pilot price is fixed). Offer panel and diagram sit on solid panels so the 3D core never runs through them.
+
 ## 1.12.0 - 2026-12-10 (anime universe hardening, 8-phase spec)
 - One canonical episode config (src/episodes.ts): id, title, sections, sky, particle and shell colour pairs, rim, haze + atmosphere strength, core shape, core brightness, desktop and mobile camera/core stations. Section eyebrows, index, hero tag and intro label are built from it.
 - ChapterNav is the only episode controller: one IntersectionObserver over every section, multi-section episodes, instant initial/deep-link episode, 140 ms settle against flicker, tcc:episode {id, title, index} sent only on a real change, deep links (/#pilot) and hashchange jump correctly, full cleanup.

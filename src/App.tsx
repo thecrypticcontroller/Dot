@@ -17,6 +17,7 @@ import { Sparks } from './components/Sparks';
 import { ChapterNav } from './components/ChapterNav';
 import { SoundToggle } from './components/SoundToggle';
 import { EpisodeTitleCard } from './components/EpisodeTitleCard';
+import { MobileCta } from './components/MobileCta';
 import { useEffect } from 'react';
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
       <ChapterNav />
       <SoundToggle />
       <EpisodeTitleCard />
+      <MobileCta />
       <main id="main">
         <Hero />
         <Flythrough />
