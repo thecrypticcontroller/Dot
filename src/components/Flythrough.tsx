@@ -32,7 +32,7 @@ export function Flythrough() {
     // Keep every frame only as compressed bytes (~50 KB each) and hold a small window of decoded bitmaps.
     const AHEAD = small ? 4 : 6, BEHIND = small ? 2 : 3;
     // The cache must hold more than the decode window, or eviction and re-decoding would loop forever.
-    const CACHE = AHEAD + BEHIND + (small ? 5 : 14);
+    const CACHE = AHEAD + BEHIND + (small ? 5 : 7); // desktop peak ~16 decoded frames (~56 MB)
     const bytes: (Blob | undefined)[] = new Array(set.n);
     const fetching = new Set<number>();
     const bitmaps = new Map<number, ImageBitmap>(); // insertion order = LRU order

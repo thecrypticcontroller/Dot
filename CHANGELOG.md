@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.0 - 2026-12-12 (lag fix, smooth motion)
+- Measured on the built site (vite build + preview), CPU throttled 4x, software GL. Desktop scroll 9.9 → 19.5 fps, desktop idle (services) 10.3 → 35.4 fps, desktop hero 3.5 → 14.6 fps, phone scroll 31.5 → 48.5 fps (janky frames 28% → 6%), phone idle 35.8 → 60 fps. Main-thread long tasks during scroll 58.6 s → 14 s. Chrome RSS 1006 → 874 MB.
+- Removed every backdrop-filter (glass blur). Blur re-rendered the moving 3D under each card every frame; cards now use a solid 86% navy.
+- World 3D: pixel ratio capped at 1, lighter core mesh (detail 44/24), 2200/1000 particles, lighter filament shell, 8-bit render target at 0.8x/0.75x, ripple trail loop skipped when no trail is active. Same core, particles, shell and post pass.
+- Idle frame cap: world and hero drop to half rate after 1.5 s without input, and the world runs at half rate while the hero is on screen.
+- Adaptive quality: 4 steps (render scale, pixel ratio, then fewer particles/filaments) when frames stay slower than 40 fps.
+- Hero 3D: no antialias, pixel ratio 1.25 desktop / 1 phone, adaptive drop to 1.
+- Film grain static (no animated layer). Flythrough frame cache smaller (peak 60 MB, was 84 MB).
+- Scroll motion: hero copy and parallax use eased scrub (0.4 / 0.5) instead of locked scrub.
+
 ## 1.13.0 - 2026-12-12 (pilot conversion polish)
 - Pilot terms in one place (`pilot` in src/config.ts): £300, 5 accounts, 5 working days once scope is agreed, £150 deposit, plus one extra account researched free (approved 2026-12-12).
 - Pilot offer panel at the top of the pilot section: price, terms, "Start the pilot" and "See a sample brief".

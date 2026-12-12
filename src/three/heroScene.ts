@@ -229,8 +229,8 @@ function loadTex(loader: TextureLoader, url: string): Promise<Texture> {
 
 export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): Promise<() => void> {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const renderer = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.6));
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1 : 1.25));
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
@@ -517,10 +517,28 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
     renderer.render(scene, camera);
   };
 
+  // Idle (no scroll or pointer for 1.5 s, no pose change running): 30 fps is plenty for the
+  // breathing loop. Any input brings it straight back to full rate.
+  let lastActive = performance.now();
+  let skip = false;
+  const wake = () => { lastActive = performance.now(); };
+  window.addEventListener('scroll', wake, { passive: true });
+  window.addEventListener('pointermove', wake, { passive: true });
+  let slow = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
     if (!visible || document.hidden) return;
+    const idle = performance.now() - lastActive > 1500 && swapT >= 1 && revealT >= 1;
+    skip = idle && !skip;
+    if (skip) return;
     const dt = Math.min(clock.getDelta(), 0.05);
+    // drop the hero to 1x pixels if it keeps running slow
+    slow = slow * 0.95 + (dt > 1 / 40 && !idle ? 0.05 : 0);
+    if (slow > 0.6 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(1);
+      resize();
+      slow = 0;
+    }
     render(dt, clock.elapsedTime);
   };
 
@@ -550,6 +568,8 @@ export async function mountHero(canvas: HTMLCanvasElement, opts: HeroOptions): P
   loop();
   return () => {
     cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', wake);
+    window.removeEventListener('pointermove', wake);
     window.removeEventListener('pointermove', onPointer);
     canvas.removeEventListener('pointerdown', onTap);
     ro.disconnect();

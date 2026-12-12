@@ -69,7 +69,7 @@ export function initMotion(): () => void {
       });
       cleanups.push(() => split.revert());
     }
-    gsap.to('[data-hero-copy]', { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#top', start: '20% top', end: 'bottom 35%', scrub: true } });
+    gsap.to('[data-hero-copy]', { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#top', start: '20% top', end: 'bottom 35%', scrub: 0.4 } });
 
     // Section titles: masked character rise
     gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
@@ -88,7 +88,7 @@ export function initMotion(): () => void {
     // Parallax layers
     gsap.utils.toArray<HTMLElement>('[data-speed]').forEach((el) => {
       const sp = parseFloat(el.dataset.speed || '0');
-      gsap.to(el, { yPercent: sp * 100, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.to(el, { yPercent: sp * 100, ease: 'none', scrollTrigger: { trigger: el.closest('section') ?? el, start: 'top bottom', end: 'bottom top', scrub: 0.5 } });
     });
 
     // Counters

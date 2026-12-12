@@ -11,7 +11,6 @@ import {
   CatmullRomCurve3,
   Clock,
   Color,
-  HalfFloatType,
   IcosahedronGeometry,
   Mesh,
   OrthographicCamera,
@@ -114,11 +113,12 @@ const postFrag = /* glsl */ `
   uniform vec3 uTint;
   uniform float uAtmo;
   uniform float uFlash;
+  uniform float uTrailOn;
   varying vec2 vUv;
   void main(){
     vec2 uv = vUv;
     vec2 off = vec2(0.0);
-    for (int i = 0; i < 8; i++) {
+    if (uTrailOn > 0.5) for (int i = 0; i < 8; i++) {
       vec4 t = uTrail[i];
       vec2 d = uv - t.xy; d.x *= uAspect;
       float r = length(d);
@@ -148,7 +148,8 @@ export interface WorldHandle {
 export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHandle {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5));
+  // The post pass softens the image anyway, so the world never needs more than 1x pixels.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
   const startAt = Math.min(episodes.length - 1, Math.max(0, startEpisode));
   const env0: Episode = episodes[startAt];
   const sky = new Color(env0.sky);
@@ -164,11 +165,11 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     fragmentShader: coreFrag,
     uniforms: { uTime: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uMix: { value: 0 }, uWobble: { value: 0 }, uDim: { value: 1 }, uRim: { value: v3(env0.rim) }, uBg: { value: new Vector3(sky.r, sky.g, sky.b) } },
   });
-  const core = new Mesh(new IcosahedronGeometry(1, small ? 40 : 80), coreMat);
+  const core = new Mesh(new IcosahedronGeometry(1, small ? 24 : 44), coreMat);
   scene.add(core);
 
   // Particle field
-  const N = small ? 1400 : 3200;
+  const N = small ? 1000 : 2200;
   const pos = new Float32Array(N * 3);
   const rnd = new Float32Array(N);
   for (let i = 0; i < N; i++) {
@@ -211,7 +212,7 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   scene.add(points);
 
   // Intelligence core shell: flowing filament particles that wrap the core and lean toward the cursor
-  const LINES = small ? 70 : 150, PER = small ? 70 : 110;
+  const LINES = small ? 56 : 110, PER = small ? 60 : 90;
   const fPos = new Float32Array(LINES * PER * 3);
   const fAttr = new Float32Array(LINES * PER * 2);
   for (let l = 0; l < LINES; l++) {
@@ -264,12 +265,12 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   core.add(shell);
 
   // Post pass
-  const rt = new WebGLRenderTarget(2, 2, { type: HalfFloatType });
+  const rt = new WebGLRenderTarget(2, 2); // 8-bit is enough: no HDR in this scene
   const trail = Array.from({ length: 8 }, () => new Vector4(0.5, 0.5, 0, 0));
   const postMat = new ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: postFrag,
-    uniforms: { tScene: { value: rt.texture }, uTrail: { value: trail }, uAspect: { value: 1 }, uTime: { value: 0 }, uShift: { value: 0 }, uTint: { value: v3(env0.haze) }, uAtmo: { value: env0.atmosphere }, uFlash: { value: 0 } },
+    uniforms: { tScene: { value: rt.texture }, uTrail: { value: trail }, uAspect: { value: 1 }, uTime: { value: 0 }, uShift: { value: 0 }, uTint: { value: v3(env0.haze) }, uAtmo: { value: env0.atmosphere }, uFlash: { value: 0 }, uTrailOn: { value: 0 } },
   });
   const postScene = new Scene();
   const quad = new Mesh(new PlaneGeometry(2, 2), postMat);
@@ -321,12 +322,13 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   const tgt = new Vector3();
   const lerpTo = (u: { value: Vector3 }, a: readonly number[], k: number) => u.value.lerp(tgt.set(a[0], a[1], a[2]), k);
 
+  let rtScale = small ? 0.75 : 0.8;
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
-    const pr = renderer.getPixelRatio();
-    rt.setSize(Math.floor(w * pr), Math.floor(h * pr));
+    const pr = renderer.getPixelRatio() * rtScale; // scene renders below canvas size; post pass upsamples
+    rt.setSize(Math.max(2, Math.floor(w * pr)), Math.max(2, Math.floor(h * pr)));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     postMat.uniforms.uAspect.value = w / h;
@@ -342,12 +344,28 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
   const look = new Vector3();
   const mWorld = new Vector3();
   let slowAcc = 0;
-  let quality = 2;
+  let quality = 3;
+  let frames = 0;
+  let lastActive = performance.now();
+  let skip = false;
+  const wake = () => { lastActive = performance.now(); };
+  window.addEventListener('scroll', wake, { passive: true });
+  window.addEventListener('pointermove', wake, { passive: true });
+  window.addEventListener(EPISODE_EVENT, wake);
 
   const loop = () => {
     raf = requestAnimationFrame(loop);
     if (document.hidden) return;
+    // When nothing is moving (no scroll, pointer or episode change for 1.5 s) the ambient
+    // drift only needs 30 fps: render every other frame and hand the time back to the page.
+    // While the hero's own 3D scene is on screen it is the focus, so the background world
+    // shares the frame budget at half rate too.
+    const heroOnScreen = window.scrollY < window.innerHeight * 0.7 && camera.aspect >= 0.8;
+    const idle = (performance.now() - lastActive > 1500 && Math.abs(target - epPos) < 1e-3) || heroOnScreen;
+    skip = idle && !skip;
+    if (skip) return;
     const dt = Math.min(clock.getDelta(), 0.05);
+    frames++;
     const t = clock.elapsedTime;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const s = Math.min(1, Math.max(0, window.scrollY / max));
@@ -394,13 +412,19 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     shell.rotation.y = -t * 0.25;
 
     // adaptive quality: drop resolution, then thin the shell, if frames run slow
-    slowAcc = slowAcc * 0.97 + (dt > 1 / 38 ? 0.03 : 0);
-    if (slowAcc > 0.7 && quality > 0) {
+    // Steps: 3 full → 2 smaller scene buffer → 1 lower canvas resolution → 0 half shell + particles.
+    // Ignore the first frames (shader warm-up); judge on a short moving average.
+    if (frames > 30 && !idle) slowAcc = slowAcc * 0.95 + (dt > 1 / 40 ? 0.05 : 0);
+    if (slowAcc > 0.6 && quality > 0) {
       quality--;
       slowAcc = 0;
-      renderer.setPixelRatio(quality === 1 ? 1 : 0.75);
+      if (quality === 2) rtScale = 0.6;
+      if (quality === 1) renderer.setPixelRatio(0.75);
+      if (quality === 0) {
+        fGeo.setDrawRange(0, Math.floor((LINES * PER) / 2));
+        pGeo.setDrawRange(0, Math.floor(N / 2));
+      }
       fMat.uniforms.uPx.value = pMat.uniforms.uPx.value = renderer.getPixelRatio();
-      if (quality === 0) fGeo.setDrawRange(0, Math.floor((LINES * PER) / 2));
       resize();
     }
     points.rotation.y = sm * 2;
@@ -420,7 +444,12 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     flash *= Math.pow(0.02, dt);
     postMat.uniforms.uFlash.value = flash;
 
-    for (const tr of trail) tr.z *= Math.pow(0.12, dt);
+    let trailOn = 0;
+    for (const tr of trail) {
+      tr.z *= Math.pow(0.12, dt);
+      if (tr.z > 0.01) trailOn = 1;
+    }
+    postMat.uniforms.uTrailOn.value = trailOn;
     postMat.uniforms.uTime.value = t;
     postMat.uniforms.uShift.value = 0.0008 + Math.min(0.006, vel * 0.02) + flash * 0.006;
 
@@ -435,6 +464,9 @@ export function mountWorld(canvas: HTMLCanvasElement, startEpisode = 0): WorldHa
     dispose: () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', wake);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener(EPISODE_EVENT, wake);
       window.removeEventListener(EPISODE_EVENT, onEp);
       window.removeEventListener('resize', resize);
       core.geometry.dispose();

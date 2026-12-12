@@ -46,7 +46,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${scrolled ? 'border-white/[0.08] bg-navy-950/90' : 'border-transparent bg-navy-950/60'}`}>
+    <header className={`sticky top-0 z-40 border-b transition-colors ${scrolled ? 'border-white/[0.08] bg-navy-950/90' : 'border-transparent bg-navy-950/85'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-navy-950">
         Skip to content
       </a>
