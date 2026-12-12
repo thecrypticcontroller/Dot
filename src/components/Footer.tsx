@@ -9,7 +9,7 @@ export function Footer() {
           <p className="mt-1">{site.descriptor}</p>
         </div>
         <p className="max-w-xl md:text-right">
-          Independent studio building practical AI and automation solutions. Demonstrations and engineering projects are not presented as
+          Independent studio doing B2B research and workflow automation. Demonstrations and engineering projects are not presented as
           paid client engagements. Third-party company names in the research sample are used for illustration only and imply no relationship.
         </p>
       </div>

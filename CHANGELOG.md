@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0 - 2026-12-12 (founder voice, no AI talk in the sales copy)
+- Removed "AI" from the sales copy: descriptor is now "Independent B2B Research Studio"; hero, services, FAQ, footer, page title/meta, sample report header.
+- New headline: "We do the account research. You walk into the pitch ready." Hero copy written as a small studio talking to the buyer.
+- Brief diagram roles: You / Studio / Person. Caption: "We gather the sources. A person signs off every figure."
+- FAQ "What tools do you use?" still says our own tools collect sources and draft notes and a person checks every figure (honest disclosure kept).
+- Contact: "You deal with the founder directly, from the first email to delivery."
+- Engineering projects and the research sample keep their technical terms (they describe real repos and quoted sources).
+- Test: sales sections must not mention AI.
+
 ## 1.14.0 - 2026-12-12 (lag fix, smooth motion)
 - Measured on the built site (vite build + preview), CPU throttled 4x, software GL. Desktop scroll 9.9 → 19.5 fps, desktop idle (services) 10.3 → 35.4 fps, desktop hero 3.5 → 14.6 fps, phone scroll 31.5 → 48.5 fps (janky frames 28% → 6%), phone idle 35.8 → 60 fps. Main-thread long tasks during scroll 58.6 s → 14 s. Chrome RSS 1006 → 874 MB.
 - Removed every backdrop-filter (glass blur). Blur re-rendered the moving 3D under each card every frame; cards now use a solid 86% navy.

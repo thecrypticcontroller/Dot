@@ -48,13 +48,13 @@ const offers: Offer[] = [
       return import.meta.env.VITE_SHOW_PROPOSED_PRICES === 'true' ? '£750' : '';
     },
     cadence: 'one week',
-    summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your AI tools can actually use.',
-    includes: ['Structured knowledge map of how you work', 'Skills file for Claude or your agent tool', 'Three working automation prompts'],
+    summary: 'We read your SOPs, docs and FAQs (read-only access) and turn them into a knowledge map your team and your assistant tools can actually use.',
+    includes: ['Structured knowledge map of how you work', 'Skills file for Claude or a similar assistant', 'Three ready-to-use workflow prompts'],
     for: '5 to 30 person agencies and service firms',
-    outcome: 'Your know-how, usable by AI.',
+    outcome: 'Your know-how, written down and usable.',
     need: "Our team's know-how is scattered",
     approved: false,
-    note: 'Runs on your own AI subscription. NDA on request; we keep no copies of your data.',
+    note: 'Runs on your own assistant subscription (Claude or similar). NDA on request; we keep no copies of your data.',
   },
   {
     icon: <DocIcon />,
@@ -150,7 +150,7 @@ export function Services() {
       id="services"
       eyebrow={eyebrow('services', 'Offers')}
       title="Four ways to start. Finished work, not software."
-      intro="We use our own AI research stack and sell you the checked output. Each offer has a fixed scope, agreed in writing before work starts."
+      intro="We do the research with our own tools and sell you the checked result. Each offer has a fixed scope, agreed in writing before work starts."
     >
       <div className="finder card">
         <p className="label-sm">Choose your storyline</p>
@@ -201,7 +201,7 @@ export function Services() {
           {showProposed()
             ? 'Review build: prices marked proposed are under review and are not offered yet. Pilot price in GBP.'
             : 'Pilot price in GBP. Other services are quoted after a short scoping exchange.'}{' '}
-          Also scoped on request: RFQ &amp; BidOps automation and custom AI workflow automation.
+          Also scoped on request: RFQ &amp; BidOps automation and custom workflow automation.
         </p>
         <a href="#sample-work" className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-accent-soft hover:text-white">
           See the research sample <ArrowIcon />

@@ -9,9 +9,19 @@ describe('App', () => {
     for (const id of ['services', 'sample-work', 'technical-proof', 'how-we-work', 'pilot', 'contact']) {
       expect(document.getElementById(id), id).toBeInTheDocument();
     }
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Turn Hours of B2B Research Into Actionable, Source-Backed Insights.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('We do the account research. You walk into the pitch ready.');
     // Brand tagline is preserved alongside the new headline.
     expect(document.getElementById('top')).toHaveTextContent('Research Smarter. Automate Better. Build with Confidence.');
+  });
+
+  it('sales copy talks like a studio, not about AI', () => {
+    // Engineering projects (technical-proof) and the research sample (third-party quotes) may name the tech.
+    const skip = ['technical-proof', 'sample-work'];
+    const copy = Array.from(document.querySelectorAll('section'))
+      .filter((s) => !skip.includes(s.id))
+      .map((s) => s.textContent ?? '')
+      .join(' ') + (document.querySelector('footer')?.textContent ?? '');
+    expect(copy).not.toMatch(/\bAI\b|AI-native|artificial intelligence/i);
   });
 
   it('has both hero CTAs', () => {

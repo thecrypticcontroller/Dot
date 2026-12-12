@@ -36,7 +36,7 @@ export const projects: Project[] = [
   {
     name: 'ShadowTrace',
     repo: 'https://github.com/thecrypticcontroller/Final_Year_Project',
-    kind: 'AI agent safety monitor · final-year project',
+    kind: 'Agent safety monitor · final-year project',
     summary:
       'Watches a multi-step agent trajectory and scores cumulative “drift” from the user’s task using embeddings, escalating only uncertain steps to an LLM judge.',
     stack: ['Python', 'FastAPI', 'Server-Sent Events', 'Embeddings', 'Ollama / NVIDIA NIM'],

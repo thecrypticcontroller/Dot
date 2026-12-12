@@ -19,8 +19,8 @@ const faqs: { q: string; a: string }[] = [
     a: 'The pilot and both watch services need no access to your systems. The Company Brain Sprint needs read-only access to the documents you choose. An NDA is available on request.',
   },
   {
-    q: 'How do you use AI?',
-    a: 'We run our own AI research stack to gather and draft, then a person checks the output against the sources before it reaches you. You buy the finished, checked work, not a software licence.',
+    q: 'What tools do you use?',
+    a: 'Our own research tools collect the sources and draft the notes. Then a person checks every figure against its source before anything reaches you. You pay for finished, checked work, not a software licence.',
   },
   {
     q: 'Is the Regulatory Change Watch legal advice?',

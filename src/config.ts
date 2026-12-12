@@ -9,7 +9,7 @@ const rawEmail = (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim();
 export const site = {
   name: 'The Cryptic Controller',
   tagline: 'Research Smarter. Automate Better. Build with Confidence.',
-  descriptor: 'Independent AI Automation & B2B Research Studio',
+  descriptor: 'Independent B2B Research Studio',
   contactEmail: rawEmail,
   siteUrl: (import.meta.env.VITE_SITE_URL ?? '').trim(),
   github: 'https://github.com/thecrypticcontroller',
@@ -28,7 +28,7 @@ export function mailto(subject?: string, body?: string): string {
 }
 
 export const pilotEmail = {
-  subject: 'Research pilot request — five-account brief',
+  subject: 'Research pilot request: five-account brief',
   body: [
     'Hello,',
     '',
@@ -47,7 +47,7 @@ export const pilotEmail = {
 };
 
 export const generalEmail = {
-  subject: 'Enquiry — The Cryptic Controller',
+  subject: 'Enquiry: The Cryptic Controller',
   body: ['Hello,', '', 'What we are working on:', '', 'Where we think you could help:', '', 'Thanks,'].join('\n'),
 };
 

@@ -20,12 +20,12 @@ export function Hero() {
             Research Smarter. <span className="text-cyan-glow">Automate Better.</span> Build with Confidence.
           </p>
           <h1 data-hero-title className="mt-4 max-w-3xl text-[2.25rem] leading-[1.1] sm:text-6xl sm:leading-[1.05]">
-            Turn Hours of B2B Research Into <span className="text-gradient">Actionable, Source-Backed</span> Insights.
+            We do the account research. <span className="text-gradient">You walk into the pitch ready.</span>
           </h1>
           <div data-hero-copy>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
-            Account briefs, company knowledge maps and change watches, built by an AI-native studio and checked by a person. Every
-            figure cited and dated. Start small and judge the output yourself.
+            We're a small independent studio. We dig through filings, company sites and the press so your team doesn't have to, and a
+            person checks every figure before it reaches you. Start with five accounts and judge the work yourself.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a href={mailto(pilotEmail.subject, pilotEmail.body)} className="btn-primary">

@@ -37,7 +37,7 @@ export function Contact() {
       id="contact"
       eyebrow={eyebrow('contact', "Let's build what's next")}
       title="Request a Research Pilot"
-      intro="Tell us which accounts you are looking at and what you need to know. If an email app does not open, copy the address and write from any client. We reply by email."
+      intro="Tell us which accounts you are looking at and what you need to know. You deal with the founder directly, from the first email to delivery. If an email app does not open, copy the address and write from any client. We reply by email."
     >
       <LogoMorph />
       <div className="card p-7 sm:p-10">
