@@ -14,14 +14,15 @@ export function useReveal<T extends HTMLElement>() {
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
-            e.target.classList.add('is-visible');
-            io.unobserve(e.target);
+            el.classList.add('is-visible');
+            io.disconnect();
           }
         }
       },
       { rootMargin: '0px 0px -10% 0px' },
     );
-    io.observe(el);
+    // Observe the parent: Chrome clips intersection by the element's own clip-path, which the wipe starts at zero.
+    io.observe(el.parentElement ?? el);
     return () => io.disconnect();
   }, []);
   return ref;

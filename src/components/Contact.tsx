@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { Section } from './Section';
 import { MailIcon } from './Icons';
+import { LogoMorph } from './LogoMorph';
 import { generalEmail, hasContactEmail, mailto, pilotEmail, site } from '../config';
+import { eyebrow } from '../episodes';
 
 export function Contact() {
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
@@ -33,10 +35,11 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Contact"
+      eyebrow={eyebrow('contact', "Let's build what's next")}
       title="Request a Research Pilot"
-      intro="Tell us which accounts you are looking at and what you need to know. If an email app does not open, copy the address and write from any client. We reply by email."
+      intro="Tell us which accounts you are looking at and what you need to know. You deal with the founder directly, from the first email to delivery. If an email app does not open, copy the address and write from any client. We reply by email."
     >
+      <LogoMorph />
       <div className="card p-7 sm:p-10">
         {hasContactEmail ? (
           <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">

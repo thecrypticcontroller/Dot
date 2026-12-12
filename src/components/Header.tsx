@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { site } from '../config';
 
 const navItems = [
-  { href: '#services', label: 'Services' },
+  { href: '#story', label: 'Explainer' },
+  { href: '#services', label: 'Offers' },
   { href: '#sample-work', label: 'Sample Work' },
   { href: '#pilot', label: 'Pilot' },
-  { href: '#technical-proof', label: 'Technical Proof' },
   { href: '#how-we-work', label: 'How We Work' },
+  { href: '#faq', label: 'FAQ' },
   { href: '#contact', label: 'Contact' },
 ];
 
@@ -45,13 +46,13 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${scrolled ? 'border-white/[0.08] bg-navy-950/90' : 'border-transparent bg-navy-950/60'}`}>
+    <header className={`sticky top-0 z-40 border-b transition-colors ${scrolled ? 'border-white/[0.08] bg-navy-950/90' : 'border-transparent bg-navy-950/85'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-navy-950">
         Skip to content
       </a>
       <div className="container-x flex h-16 items-center justify-between gap-6">
         <a href="#top" className="flex shrink-0 items-center gap-2.5 text-white" aria-label={`${site.name}, home`}>
-          <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7" />
+          <img src={`${import.meta.env.BASE_URL}tcc-logo.webp`} alt="" width={32} height={32} className="h-8 w-8 rounded-md" />
           <span className="text-sm font-semibold tracking-tight sm:text-base">{site.name}</span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">

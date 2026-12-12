@@ -13,6 +13,7 @@ export default {
           700: '#1c2e50',
           600: '#2a3f66',
         },
+        'cyan-glow': '#38d6ff',
         accent: {
           DEFAULT: '#4f8cff',
           soft: '#7aa8ff',
